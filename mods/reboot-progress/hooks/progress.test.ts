@@ -12,6 +12,10 @@ import {
   finishTurn,
   lineStage,
   listeningPorts,
+  API_START_MS,
+  apiTrouble,
+  devRunState,
+  isDevRunning,
   parentsIn,
   projectPorts,
   vitePortOf,
@@ -198,6 +202,70 @@ describe("the project's own ports", () => {
 
   test('a process with no parents known counts only by its own command', () => {
     expect([...projectPorts(lsof, ps, new Map(), '/w/app')]).toEqual([])
+  })
+})
+
+describe("the API's health under rbt dev run", () => {
+  const crash = [
+    '\x1b[32mStarting application with name "app"...\x1b[0m',
+    'Application is serving traffic ...',
+    'Application modified; restarting ... ',
+    'Restarting application with name "app"...',
+    'Traceback (most recent call last):',
+    '  File "/w/app/.venv/lib/python3.12/site-packages/reboot/aio/applications.py", line 900, in run',
+    '  File "/w/app/backend/src/main.py", line 12, in <module>',
+    '    from servicers.guest import GuestServicer',
+    '  File "/w/app/backend/src/servicers/guest.py", line 3, in <module>',
+    '    from reboot.api import Nope',
+    '  File "/w/app/.venv/lib/python3.12/site-packages/reboot/api/__init__.py", line 1, in <module>',
+    "ImportError: cannot import name 'Nope' from 'reboot.api'",
+    '',
+    '\x1b[33mApplication exited unexpectedly (with exit status 1) ... waiting for modification\x1b[0m',
+    '',
+  ].join('\n')
+
+  test('a crash: the exception and the project file it came from', () => {
+    expect(devRunState(crash, '/w/app')).toEqual({
+      state: 'down',
+      reason: "ImportError: cannot import name 'Nope' from 'reboot.api' (backend/src/servicers/guest.py:3)",
+    })
+  })
+
+  test('with no traceback, the message itself', () => {
+    const incompatible =
+      'Application is serving traffic ...\nBackwards incompatibility encountered (see `--on-backwards-incompatibility` for more info) ... waiting for modification, or hit `x` to expunge\n'
+    expect(devRunState(incompatible, '/w/app')).toEqual({
+      state: 'down',
+      reason: 'Backwards incompatibility encountered (see `--on-backwards-incompatibility` for more info)',
+    })
+  })
+
+  test('the last word wins: a restart after a crash is starting, then serving', () => {
+    expect(devRunState(`${crash}Application modified; restarting ... \n`, '/w/app')).toEqual({ state: 'starting', reason: null })
+    expect(devRunState(`${crash}Application modified; restarting ... \nApplication is serving traffic ...\n`, '/w/app')?.state).toBe(
+      'serving',
+    )
+    expect(devRunState('Installing dependencies\n', '/w/app')).toBe(null)
+  })
+
+  test("only this project's rbt dev run counts", () => {
+    const ps = '  12 /bin/uv run rbt dev run --no-chaos\n  13 /w/app/.venv/bin/python /w/app/.venv/bin/rbt dev run --no-chaos'
+    expect(isDevRunning(ps, '/w/app')).toBe(true)
+    expect(isDevRunning(ps, '/w/other')).toBe(false)
+    expect(isDevRunning('  14 /w/app/.venv/bin/python /w/app/.venv/bin/rbt dashboard', '/w/app')).toBe(false)
+  })
+
+  test('serving, or no dev run at all, is no trouble', () => {
+    const base = { output: crash, dir: '/w/app', unservedSince: 0, now: 0 }
+    expect(apiTrouble({ ...base, isServing: true, isDevRunning: true })).toBe(null)
+    expect(apiTrouble({ ...base, isServing: false, isDevRunning: false })).toBe(null)
+    expect(apiTrouble({ ...base, isServing: false, isDevRunning: true })?.state).toBe('down')
+  })
+
+  test('with no output to read, starting for a minute, then down with no reason', () => {
+    const base = { isServing: false, isDevRunning: true, output: null, dir: '/w/app', unservedSince: 1000 }
+    expect(apiTrouble({ ...base, now: 1000 + API_START_MS - 1 })).toEqual({ state: 'starting', reason: null })
+    expect(apiTrouble({ ...base, now: 1000 + API_START_MS })).toEqual({ state: 'down', reason: null })
   })
 })
 

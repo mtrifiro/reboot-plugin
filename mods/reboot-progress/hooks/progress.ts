@@ -163,6 +163,14 @@ export function listeningPorts(lsof: string): Set<number> {
   return ports
 }
 
+/** Whether a command names a path in `dir`: a word, or a flag's value (`--directory=/w/app`), quotes dropped. */
+export function namesPath(command: string, dir: string): boolean {
+  return command.split(/\s+/).some(word => {
+    const path = word.replace(/^[^/=]*=/, '').replace(/^['"]|['"]$/g, '')
+    return path === dir || path.startsWith(`${dir}/`)
+  })
+}
+
 /** Each process's parent, by pid, from `ps -axo pid=,ppid=` output. */
 export function parentsIn(ps: string): Map<number, number> {
   const parents = new Map<number, number>()
@@ -185,11 +193,7 @@ const OWNER_DEPTH = 4
 export function projectPorts(lsof: string, ps: string, parents: ReadonlyMap<number, number>, dir: string): Set<number> {
   const commands = new Map<number, string>()
   for (const m of ps.matchAll(/^\s*(\d+)\s+(.*)$/gm)) commands.set(Number(m[1]), m[2]!)
-  const names = (pid: number) =>
-    (commands.get(pid) ?? '').split(/\s+/).some(word => {
-      const path = word.replace(/^[^/=]*=/, '').replace(/^['"]|['"]$/g, '')
-      return path === dir || path.startsWith(`${dir}/`)
-    })
+  const names = (pid: number) => namesPath(commands.get(pid) ?? '', dir)
   const isOwn = (pid: number) => {
     for (let at: number | undefined = pid, up = 0; at !== undefined && at > 1 && up <= OWNER_DEPTH; at = parents.get(at), up++) {
       if (names(at)) return true
@@ -202,6 +206,90 @@ export function projectPorts(lsof: string, ps: string, parents: ReadonlyMap<numb
   }
 
   return ports
+}
+
+/**
+ * Whether this project's own `rbt dev run` runs, in `ps -axo pid=,command=`
+ * output: the `rbt` its `.venv` holds, so the command names the project.
+ */
+export function isDevRunning(ps: string, dir: string): boolean {
+  return ps.split('\n').some(line => /\/rbt\s+dev\s+run\b/.test(line) && namesPath(line, dir))
+}
+
+/** How long the API may go unserved under `rbt dev run` before the band calls it down, when no output says why. */
+export const API_START_MS = 60 * 1000
+
+/** The API while it doesn't serve and `rbt dev run` runs: starting, or down and, when the output says, why. */
+export type ApiTrouble = { state: 'starting' | 'down'; reason: string | null }
+
+/** Terminal colors, which `rbt` writes into its output. */
+const ANSI = /\x1b\[[0-9;]*[A-Za-z]/g
+
+/**
+ * What `rbt dev run`'s output says last of the app: serving, starting
+ * (`Starting`, `Restarting`, `Application modified; restarting`, or
+ * stopped serving with no reason yet), or down (`... waiting for
+ * modification`), and why: the last exception and the project's own
+ * file and line it came from, else the message itself. Null: nothing yet.
+ */
+export function devRunState(output: string, dir: string): { state: 'serving' | 'starting' | 'down'; reason: string | null } | null {
+  const lines = output.replace(ANSI, '').replace(/\r/g, '').split('\n')
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i]!.trim()
+    if (/^Application is serving traffic\b/.test(line)) return { state: 'serving', reason: null }
+    if (/^(Starting|Restarting)\b.*\bapplication\b|^Application modified; restarting\b|^Application stopped serving traffic\b/.test(line)) {
+      return { state: 'starting', reason: null }
+    }
+    const waiting = line.match(/^(.*?)\s*\.\.\.\s*waiting for modification\b/)
+    if (waiting) return { state: 'down', reason: failureIn(lines.slice(0, i), dir) ?? (waiting[1] || null) }
+  }
+
+  return null
+}
+
+/**
+ * The failure a traceback before a "waiting for modification" names: its
+ * exception line, with the last frame in the project's own code (outside
+ * its `.venv`) as `path:line`, relative to `dir`. Only the lines since
+ * the app last started or served count.
+ */
+function failureIn(lines: string[], dir: string): string | null {
+  let error: string | null = null
+  let frame: string | null = null
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i]!.trim()
+    if (/^Application is serving traffic\b|^(Starting|Restarting)\b.*\bapplication\b|^Application modified; restarting\b/.test(line)) break
+    if (error === null && /^[A-Za-z_][\w.]*(Error|Exception|Exit|Interrupt|Warning)\b(:|$)/.test(line)) error = line
+    const at = line.match(/^File "([^"]+)", line (\d+)/)
+    if (error !== null && frame === null && at && at[1]!.startsWith(`${dir}/`) && !at[1]!.includes('/.venv/')) {
+      frame = `${at[1]!.slice(dir.length + 1)}:${at[2]}`
+    }
+  }
+  if (error === null) return null
+  const short = error.length > 160 ? `${error.slice(0, 159)}…` : error
+
+  return frame !== null ? `${short} (${frame})` : short
+}
+
+/**
+ * The API's trouble at a poll: none while it serves or `rbt dev run` isn't
+ * running (stopped, not down); else what the output says, or, with no
+ * output to read, starting until API_START_MS after it stopped serving,
+ * then down with no reason.
+ */
+export function apiTrouble(api: {
+  isServing: boolean
+  isDevRunning: boolean
+  output: string | null
+  dir: string
+  unservedSince: number
+  now: number
+}): ApiTrouble | null {
+  if (api.isServing || !api.isDevRunning) return null
+  const said = api.output !== null ? devRunState(api.output, api.dir) : null
+  if (said?.state === 'down') return { state: 'down', reason: said.reason }
+  // Serving per the output but not on the port: the port's check settles it.
+  return api.now - api.unservedSince < API_START_MS ? { state: 'starting', reason: null } : { state: 'down', reason: null }
 }
 
 /** The backend port: `dev run --port=N` in `.rbtrc`, else 9991. */

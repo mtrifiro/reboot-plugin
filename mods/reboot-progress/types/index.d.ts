@@ -94,6 +94,10 @@ declare module 'claude-code' {
       root: string | null
       /** The dashboard, front-end and API links, while each serves. */
       links: { dashboard: string | null; app: string | null; api: string | null }
+      /** The API while `rbt dev run` runs and it doesn't serve: starting, or down and why. */
+      apiTrouble: { state: 'starting' | 'down'; reason: string | null; url: string } | null
+      /** The output file of the `rbt dev run` this session sent to the background. */
+      devRunOutput: string | null
       /** What just finished and what is being worked on now. */
       activity: Activity | null
       /** Whether a turn is running: session state, so a reload mid-turn keeps it. */

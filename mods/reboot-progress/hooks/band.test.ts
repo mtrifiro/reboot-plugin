@@ -783,3 +783,67 @@ test("a background test run's output over 4 MiB still says how far it is", async
   const band = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', component: 'AbovePrompt', props: BAND as never })
   expect((await band.findAll({ type: 'Text', text: 'Waiting for the tests to finish: 42% done' })).length).toBe(1)
 })
+
+for (const surface of ['terminal', 'desktop'] as const) {
+  test(`a crashed app keeps its API button, marked, with why on hover and in a toast, on ${surface}`, async ($, on) => {
+    const toasts: string[] = []
+    let isCrashed = false
+    const clock = mock.clock(on)
+    on('session.start', ($, e) => ({ cwd: (e as { cwd: string }).cwd }) as never)
+    on('command.register', () => ({ value: { command: 'reboot-progress' } }) as never)
+    on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
+      const { Box } = $.ui.resolve(e)
+
+      return h(Box, {}) as never
+    })
+    on('session.cwd', () => ({ value: '/w/app' }) as never)
+    on('fs.exists', ($, e) => ({ value: (e as { path: string }).path === '/w/app/.rbtrc' }) as never)
+    on('fs.read', () => ({ value: '' }) as never)
+    on('ui.status', () => ({ value: undefined }) as never)
+    on('ui.toast', ($, e) => {
+      toasts.push((e as { text: string }).text)
+      return { value: undefined } as never
+    })
+    on('process.run', ($, e) => {
+      const argv = (e as { argv: string[] }).argv
+      const stdout =
+        argv[0] === 'lsof'
+          ? isCrashed
+            ? ''
+            : 'envoy 8 me 21u IPv4 0x2 0t0 TCP *:9991 (LISTEN)'
+          : argv[0] === 'ps' && argv[2] === 'pid=,command='
+            ? '  7 /w/app/.venv/bin/python /w/app/.venv/bin/rbt dev run --no-chaos\n  8 /bin/envoy -c /tmp/x/envoy.yaml'
+            : argv[0] === 'ps'
+              ? '  7 1\n  8 7'
+              : argv[0] === 'tail' && argv.at(-1) === '/tmp/d1.output'
+                ? [
+                    'Application is serving traffic ...',
+                    'Application modified; restarting ... ',
+                    'Traceback (most recent call last):',
+                    '  File "/w/app/backend/src/main.py", line 12, in <module>',
+                    'NameError: name \'Guest\' is not defined',
+                    'Application exited unexpectedly (with exit status 1) ... waiting for modification',
+                  ].join('\n')
+                : ''
+      return { value: { exitCode: 0, stdout, stderr: '' } } as never
+    })
+    on('tool.call', () => ({ result: {}, text: 'Command running in background with ID: d1\nOutput is being written to: /tmp/d1.output' }) as never)
+
+    // The backend, sent to the background, serves; then the app crashes.
+    await $.session.start({ cwd: '/w/app', surface, isInteractive: true } as never)
+    await $.tool.call({ tool: 'Bash', command: 'uv run rbt dev run --no-chaos', run_in_background: true } as never)
+    await clock.settle()
+    const serving = await $.ui.mount({ plugin: PLUGIN, surface, component: 'AbovePrompt', props: BAND as never })
+    expect((await serving.findAll({ type: 'Text', text: /^ ?Opens the app’s API: http:\/\/localhost:9991\/$/ })).length).toBe(1)
+    await serving.unmount()
+
+    isCrashed = true
+    await clock.advance(5000)
+    await clock.settle()
+    const band = await $.ui.mount({ plugin: PLUGIN, surface, component: 'AbovePrompt', props: BAND as never })
+    const why = "NameError: name 'Guest' is not defined (backend/src/main.py:12)"
+    expect((await band.findAll({ type: 'Text', text: `● ` })).length).toBe(1)
+    expect((await band.findAll({ type: 'Text', text: new RegExp(`The API is down: ${why.replace(/[()]/g, '\\$&')}$`) })).length).toBe(1)
+    expect(toasts).toContain(`Reboot API down: ${why}`)
+  })
+}

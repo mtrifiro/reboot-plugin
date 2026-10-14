@@ -38,6 +38,8 @@ import {
   beginTask,
   commandKind,
   describeTask,
+  apiTrouble,
+  isDevRunning,
   parentsIn,
   projectPorts,
   vitePortOf,
@@ -73,6 +75,10 @@ const turnActive = atom({ plugin: 'reboot-progress', key: 'isTurnActive' } as co
 const activity = atom({ plugin: 'reboot-progress', key: 'activity' } as const, null)
 const mcp = atom({ plugin: 'reboot-progress', key: 'isMcp' } as const, false)
 const links = atom({ plugin: 'reboot-progress', key: 'links' } as const, { dashboard: null, app: null, api: null })
+// The API while `rbt dev run` runs and it doesn't serve, and the output
+// file of the dev run this session sent to the background, which says why.
+const apiTroubleAtom = atom({ plugin: 'reboot-progress', key: 'apiTrouble' } as const, null)
+const devRunOutput = atom({ plugin: 'reboot-progress', key: 'devRunOutput' } as const, null)
 const deployedLinks = atom({ plugin: 'reboot-progress', key: 'deployedLinks' } as const, { cloud: null, site: null })
 
 // Each deployed link's checks, by URL: the module's, so a reload starts over.
@@ -148,7 +154,10 @@ async function readOutput($: EngineInterface, path: string): Promise<string> {
   }
 }
 
-async function health($: EngineInterface, dir: string): Promise<Health & { links: Links; ps: string; isMcp: boolean }> {
+async function health(
+  $: EngineInterface,
+  dir: string,
+): Promise<Health & { links: Links; ps: string; isMcp: boolean; isDevRunning: boolean; backendUrl: string }> {
   const [lsof, ps, tree, rbtrc] = await Promise.all([
     $.process.run(['lsof', '-nP', '-iTCP', '-sTCP:LISTEN'], { timeoutMs: 5000 }).catch(() => null),
     $.process.run(['ps', '-axo', 'pid=,command='], { timeoutMs: 5000 }).catch(() => null),
@@ -176,6 +185,8 @@ async function health($: EngineInterface, dir: string): Promise<Health & { links
     links: appLinks(ports, { backendPort: backendPort(rbtrc), dashboardPort: dashboardPort(rbtrc), vitePort, hasWebApp }),
     ps: ps?.stdout ?? '',
     isMcp,
+    isDevRunning: isDevRunning(ps?.stdout ?? '', dir),
+    backendUrl: `http://localhost:${backendPort(rbtrc)}/`,
   }
 }
 
@@ -198,6 +209,8 @@ function callOf(e: { tool: string } & Record<string, unknown>): Call | null {
 // The module's own; a reload starts them over.
 let appWatch: Watch = UNWATCHED
 let dashboardWatch: Watch = UNWATCHED
+// When the API was first seen unserved under a running `rbt dev run`.
+let unservedSince: number | null = null
 let isPolling = false
 let restoredRoot: string | null = null
 let restoreFailures = 0 // rejected store reads while restoring the project's build
@@ -485,12 +498,50 @@ async function followSuite($: EngineInterface, dir: string, ps: string) {
   if (isRunning) await update($, clock, () => now)
 }
 
-/** Toasts when the app (its backend) or the dashboard starts or stops. */
-function announce($: EngineInterface, server: 'app' | 'dashboard', isUp: boolean) {
-  const { watch, change } = observe(server === 'app' ? appWatch : dashboardWatch, isUp)
-  if (server === 'app') appWatch = watch
+/**
+ * Toasts when the API (the backend) or the dashboard starts or stops; not
+ * a stop the API's own down toast already told (`followApi`).
+ */
+function announce($: EngineInterface, server: 'API' | 'dashboard', isUp: boolean, isToldDown = false) {
+  const { watch, change } = observe(server === 'API' ? appWatch : dashboardWatch, isUp)
+  if (server === 'API') appWatch = watch
   else dashboardWatch = watch
-  if (change) $.ui.toast(`Reboot ${server} ${change}`)
+  if (change && !(change === 'stopped' && isToldDown)) $.ui.toast(`Reboot ${server} ${change}`)
+}
+
+/** How much of `rbt dev run`'s output tells why the app is down: its last 64 KiB. */
+const DEV_RUN_TAIL_BYTES = 64 * 1024
+
+/**
+ * Whether the API is starting or down while `rbt dev run` runs, and why
+ * (`apiTrouble`); a toast the moment it goes down. Returns whether it is down.
+ */
+async function followApi(
+  $: EngineInterface,
+  dir: string,
+  h: { links: Links; isDevRunning: boolean; backendUrl: string },
+): Promise<boolean> {
+  const now = await $.clock.now()
+  const isServing = h.links.api !== null
+  if (isServing || !h.isDevRunning) unservedSince = null
+  else if (unservedSince === null) unservedSince = now
+  // A dev run that ended takes its output with it: the next one's is another file.
+  if (!h.isDevRunning && (await read($, devRunOutput)) !== null) await update($, devRunOutput, () => null)
+  const path = await read($, devRunOutput)
+  const tail =
+    path !== null && h.isDevRunning && !isServing
+      ? await $.process.run(['tail', '-c', String(DEV_RUN_TAIL_BYTES), path], { timeoutMs: 5000 }).catch(() => null)
+      : null
+  const output = tail !== null && tail.exitCode === 0 ? tail.stdout : null
+  const found = apiTrouble({ isServing, isDevRunning: h.isDevRunning, output, dir, unservedSince: unservedSince ?? now, now })
+  const next = found !== null ? { ...found, url: h.backendUrl } : null
+  const was = await read($, apiTroubleAtom)
+  if (was?.state !== next?.state || was?.reason !== next?.reason || was?.url !== next?.url) await update($, apiTroubleAtom, () => next)
+  if (next?.state === 'down' && (was?.state !== 'down' || was.reason !== next.reason)) {
+    $.ui.toast(`Reboot API down${next.reason !== null ? `: ${next.reason}` : ''}`)
+  }
+
+  return next?.state === 'down'
 }
 
 /**
@@ -506,6 +557,9 @@ async function switchProject($: EngineInterface, dir: string | null) {
     await update($, testRun, () => null)
     await update($, suite, () => null)
     await update($, links, () => ({ dashboard: null, app: null, api: null }))
+    await update($, apiTroubleAtom, () => null)
+    await update($, devRunOutput, () => null)
+    unservedSince = null
     await update($, deployedLinks, () => ({ cloud: null, site: null }))
     probes.clear()
     appWatch = UNWATCHED
@@ -555,7 +609,8 @@ async function poll($: EngineInterface) {
     await checkLinks($, dir).catch(() => undefined)
     await followTests($, dir, h.ps).catch(() => undefined)
     await followSuite($, dir, h.ps).catch(() => undefined)
-    announce($, 'app', h.backend)
+    const isDown = await followApi($, dir, h).catch(() => false)
+    announce($, 'API', h.backend, isDown)
     announce($, 'dashboard', h.links.dashboard !== null)
   } finally {
     isPolling = false
@@ -651,6 +706,11 @@ export const register: Register = on => {
         await update($, clock, () => now)
       }
     }
+
+    // So does a backend sent there: its output says why the app is down.
+    const devRun = e.tool === 'Bash' && inBackground && /\brbt\s+dev\s+run\b/.test(String(e.command))
+    const devRunPath = devRun ? text.match(/Output is being written to: (\S+?\.output)\b/) : null
+    if (devRunPath) await update($, devRunOutput, () => devRunPath[1]!)
 
     // A test run sent to the background names the file its output goes to.
     const testOutput = e.tool === 'Bash' && isTesting(String(e.command)) ? text.match(/Output is being written to: (\S+?\.output)\b/) : null
@@ -770,7 +830,11 @@ export const register: Register = on => {
     // An MCP app's root on Reboot Cloud is the page that connects an MCP
     // client to it: this deploy's own app, at its address without the port.
     const mcpUrl = cloud !== null && (await read($, mcp)) ? `${cloud.replace(/:9991$/, '')}/` : null
-    const hasLinks = to.dashboard !== null || to.app !== null || to.api !== null || cloud !== null || site !== null
+    // The API while it doesn't serve under a running `rbt dev run`: its
+    // button stays, marked, at the backend's address.
+    const trouble = to.api === null ? await read($, apiTroubleAtom) : null
+    const apiUrl = to.api ?? trouble?.url ?? null
+    const hasLinks = to.dashboard !== null || to.app !== null || apiUrl !== null || cloud !== null || site !== null
     // A running deploy takes Now's place, with the time it has taken.
     // Between turns, a test run still going is what the work waits on.
     // So is a turn's Bash call running tests in the foreground. Mid-turn,
@@ -833,12 +897,22 @@ export const register: Register = on => {
       )}
       {to.app !== null && (
         <Box display="none" hover={{ scope: 'link-app', display: 'flex' }}>
-          <Text dimColor>{lead}Opens the app: {to.app}</Text>
+          <Text dimColor>
+            {lead}
+            {trouble?.state === 'down' ? `The app’s page is up, but its API is down: ${to.app}` : `Opens the app: ${to.app}`}
+          </Text>
         </Box>
       )}
-      {to.api !== null && (
+      {apiUrl !== null && (
         <Box display="none" hover={{ scope: 'link-api', display: 'flex' }}>
-          <Text dimColor>{lead}Opens the app's API: {to.api}</Text>
+          <Text dimColor>
+            {lead}
+            {trouble === null
+              ? `Opens the app’s API: ${apiUrl}`
+              : trouble.state === 'starting'
+                ? `The API is starting: ${apiUrl}`
+                : `The API is down: ${trouble.reason ?? 'it stopped serving; rbt dev run’s output says why'}`}
+          </Text>
         </Box>
       )}
       {mcpUrl !== null && (
@@ -915,13 +989,22 @@ export const register: Register = on => {
               </Box>
             )}
             {to.app !== null && (
-              <Box hover={{ scope: 'link-app' }}>
+              <Box hover={{ scope: 'link-app' }} flexDirection="row">
+                {trouble?.state === 'down' && <Text color="warning">● </Text>}
                 <Button key="app" variant={linkVariant} label="App ↗" onPress={() => openUrl($, to.app!)} />
               </Box>
             )}
-            {to.api !== null && (
-              <Box hover={{ scope: 'link-api' }}>
-                <Button key="api" variant={linkVariant} label="API ↗" onPress={() => openUrl($, to.api!)} />
+            {/* Down: a red mark; starting: dim, with an ellipsis. */}
+            {apiUrl !== null && (
+              <Box hover={{ scope: 'link-api' }} flexDirection="row">
+                {trouble?.state === 'down' && <Text color="error">● </Text>}
+                <Button
+                  key="api"
+                  variant={linkVariant}
+                  dimColor={trouble?.state === 'starting' ? true : undefined}
+                  label={trouble?.state === 'starting' ? 'API …' : 'API ↗'}
+                  onPress={() => openUrl($, apiUrl)}
+                />
               </Box>
             )}
             {mcpUrl !== null && (
