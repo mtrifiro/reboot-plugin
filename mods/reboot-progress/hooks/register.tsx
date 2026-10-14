@@ -38,7 +38,8 @@ import {
   beginTask,
   commandKind,
   describeTask,
-  listeningPorts,
+  parentsIn,
+  projectPorts,
   vitePortOf,
   finishTurn,
   finishedToast,
@@ -71,7 +72,7 @@ const testRun = atom({ plugin: 'reboot-progress', key: 'testRun' } as const, nul
 const turnActive = atom({ plugin: 'reboot-progress', key: 'isTurnActive' } as const, false)
 const activity = atom({ plugin: 'reboot-progress', key: 'activity' } as const, null)
 const mcp = atom({ plugin: 'reboot-progress', key: 'isMcp' } as const, false)
-const links = atom({ plugin: 'reboot-progress', key: 'links' } as const, { dashboard: null, app: null })
+const links = atom({ plugin: 'reboot-progress', key: 'links' } as const, { dashboard: null, app: null, api: null })
 const deployedLinks = atom({ plugin: 'reboot-progress', key: 'deployedLinks' } as const, { cloud: null, site: null })
 
 // Each deployed link's checks, by URL: the module's, so a reload starts over.
@@ -114,7 +115,7 @@ async function findProject($: EngineInterface): Promise<string | null> {
 async function isEngaged($: EngineInterface, find = true): Promise<boolean> {
   if ((await read($, root)) !== null || (await read($, build)) !== null || (await read($, deploy)) !== null) return true
   const to = await read($, links)
-  if (to.dashboard !== null || to.app !== null) return true
+  if (to.dashboard !== null || to.app !== null || to.api !== null) return true
   if (!find) return false
   const dir = await findProject($).catch(() => null)
   if (dir === null) return false
@@ -148,12 +149,14 @@ async function readOutput($: EngineInterface, path: string): Promise<string> {
 }
 
 async function health($: EngineInterface, dir: string): Promise<Health & { links: Links; ps: string; isMcp: boolean }> {
-  const [lsof, ps, rbtrc] = await Promise.all([
+  const [lsof, ps, tree, rbtrc] = await Promise.all([
     $.process.run(['lsof', '-nP', '-iTCP', '-sTCP:LISTEN'], { timeoutMs: 5000 }).catch(() => null),
     $.process.run(['ps', '-axo', 'pid=,command='], { timeoutMs: 5000 }).catch(() => null),
+    $.process.run(['ps', '-axo', 'pid=,ppid='], { timeoutMs: 5000 }).catch(() => null),
     readText($, `${dir}/.rbtrc`),
   ])
-  const ports = listeningPorts(lsof?.stdout ?? '')
+  // Only the ports this project's own processes listen on.
+  const ports = projectPorts(lsof?.stdout ?? '', ps?.stdout ?? '', parentsIn(tree?.stdout ?? ''), dir)
   // An MCP UI has frontend/mcp; a web app serving MCP too passes the setup
   // page's example prompts to its Application.
   const isMcp =
@@ -161,8 +164,8 @@ async function health($: EngineInterface, dir: string): Promise<Health & { links
     /\bexample_prompts\s*=/.test((await readText($, `${dir}/backend/src/main.py`)) ?? '')
 
   // Every port is this project's own: the backend's and the dashboard's
-  // from its .rbtrc, Vite's from its running process (frontend/ for MCP
-  // and dual apps, web/ for a web app).
+  // from its .rbtrc, held by its processes; Vite's from its running
+  // process (frontend/ for MCP and dual apps, web/ for a web app).
   const vitePort = vitePortOf(lsof?.stdout ?? '', ps?.stdout ?? '', dir)
 
   const hasWebApp =
@@ -502,7 +505,7 @@ async function switchProject($: EngineInterface, dir: string | null) {
     await update($, deploy, () => null)
     await update($, testRun, () => null)
     await update($, suite, () => null)
-    await update($, links, () => ({ dashboard: null, app: null }))
+    await update($, links, () => ({ dashboard: null, app: null, api: null }))
     await update($, deployedLinks, () => ({ cloud: null, site: null }))
     probes.clear()
     appWatch = UNWATCHED
@@ -546,7 +549,7 @@ async function poll($: EngineInterface) {
     if (h === null) return
     // The band's links first: a later failure must not cost them.
     const was = await read($, links)
-    if (was.dashboard !== h.links.dashboard || was.app !== h.links.app) await update($, links, () => h.links)
+    if (was.dashboard !== h.links.dashboard || was.app !== h.links.app || was.api !== h.links.api) await update($, links, () => h.links)
     if (h.isMcp !== (await read($, mcp))) await update($, mcp, () => h.isMcp)
     await followDeploy($, dir, h.ps).catch(() => undefined)
     await checkLinks($, dir).catch(() => undefined)
@@ -767,7 +770,7 @@ export const register: Register = on => {
     // An MCP app's root on Reboot Cloud is the page that connects an MCP
     // client to it: this deploy's own app, at its address without the port.
     const mcpUrl = cloud !== null && (await read($, mcp)) ? `${cloud.replace(/:9991$/, '')}/` : null
-    const hasLinks = to.dashboard !== null || to.app !== null || cloud !== null || site !== null
+    const hasLinks = to.dashboard !== null || to.app !== null || to.api !== null || cloud !== null || site !== null
     // A running deploy takes Now's place, with the time it has taken.
     // Between turns, a test run still going is what the work waits on.
     // So is a turn's Bash call running tests in the foreground. Mid-turn,
@@ -831,6 +834,11 @@ export const register: Register = on => {
       {to.app !== null && (
         <Box display="none" hover={{ scope: 'link-app', display: 'flex' }}>
           <Text dimColor>{lead}Opens the app: {to.app}</Text>
+        </Box>
+      )}
+      {to.api !== null && (
+        <Box display="none" hover={{ scope: 'link-api', display: 'flex' }}>
+          <Text dimColor>{lead}Opens the app's API: {to.api}</Text>
         </Box>
       )}
       {mcpUrl !== null && (
@@ -909,6 +917,11 @@ export const register: Register = on => {
             {to.app !== null && (
               <Box hover={{ scope: 'link-app' }}>
                 <Button key="app" variant={linkVariant} label="App ↗" onPress={() => openUrl($, to.app!)} />
+              </Box>
+            )}
+            {to.api !== null && (
+              <Box hover={{ scope: 'link-api' }}>
+                <Button key="api" variant={linkVariant} label="API ↗" onPress={() => openUrl($, to.api!)} />
               </Box>
             )}
             {mcpUrl !== null && (

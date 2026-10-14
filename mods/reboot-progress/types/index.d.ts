@@ -92,8 +92,8 @@ declare module 'claude-code' {
       build: Build | null
       isHidden: boolean
       root: string | null
-      /** The dashboard and front-end links, while each serves. */
-      links: { dashboard: string | null; app: string | null }
+      /** The dashboard, front-end and API links, while each serves. */
+      links: { dashboard: string | null; app: string | null; api: string | null }
       /** What just finished and what is being worked on now. */
       activity: Activity | null
       /** Whether a turn is running: session state, so a reload mid-turn keeps it. */

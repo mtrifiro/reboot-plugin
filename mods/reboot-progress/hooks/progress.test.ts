@@ -12,6 +12,8 @@ import {
   finishTurn,
   lineStage,
   listeningPorts,
+  parentsIn,
+  projectPorts,
   vitePortOf,
   observe,
   skillKind,
@@ -139,14 +141,63 @@ describe('links', () => {
     expect(vitePortOf(lsof, ps.replace(/^ {2}102 .*$/m, ''), '/w/app')).toBe(null)
   })
 
-  test("a web app's page, or an MCP UI's setup wizard, while it serves", () => {
+  test("the app is only a web app's page, while its Vite serves", () => {
     expect(appLinks(ports(5273), { backendPort: 9991, dashboardPort: 9871, vitePort: 5273, hasWebApp: true }).app).toBe(
       'http://localhost:5273/',
     )
     expect(appLinks(ports(9991), { backendPort: 9991, dashboardPort: 9871, vitePort: null, hasWebApp: true }).app).toBe(null)
-    expect(appLinks(ports(9991), { backendPort: 9991, dashboardPort: 9871, vitePort: 4444, hasWebApp: false }).app).toBe(
+    // An MCP UI alone has no page of its own: its backend is the API.
+    expect(appLinks(ports(9991), { backendPort: 9991, dashboardPort: 9871, vitePort: 4444, hasWebApp: false }).app).toBe(null)
+  })
+
+  test("the API, the backend's root while it listens", () => {
+    expect(appLinks(ports(9991), { backendPort: 9991, dashboardPort: 9871, vitePort: null, hasWebApp: false }).api).toBe(
       'http://localhost:9991/',
     )
+    expect(appLinks(ports(9991, 5273), { backendPort: 9991, dashboardPort: 9871, vitePort: 5273, hasWebApp: true }).api).toBe(
+      'http://localhost:9991/',
+    )
+    expect(appLinks(ports(9992), { backendPort: 9991, dashboardPort: 9871, vitePort: null, hasWebApp: false }).api).toBe(null)
+  })
+})
+
+describe("the project's own ports", () => {
+  // Rbt's Envoy runs from a temporary directory: its parents name the project.
+  const ps = [
+    '  30740 /bin/uv run rbt dashboard',
+    '  30748 /w/app/.venv/bin/python /w/app/.venv/bin/rbt dashboard',
+    '  30768 /w/app/.venv/bin/python -m reboot.dashboard.backend.main',
+    '  30787 /bin/envoy -c /tmp/tmphq/envoy.yaml',
+    '  36664 /w/other/.venv/bin/python /w/other/.venv/bin/rbt dashboard',
+    '  36670 /w/other/.venv/bin/python -m reboot.dashboard.backend.main',
+    '  36680 /bin/envoy -c /tmp/tmp5h/envoy.yaml',
+    '  97086 /w/app/.venv/bin/python /w/app/backend/src/main.py',
+    '  97114 /bin/envoy -c /tmp/tmpkx/envoy.yaml',
+    '    637 /System/ControlCenter',
+  ].join('\n')
+  const tree = parentsIn(
+    ['30740 1', '30748 30740', '30768 30748', '30787 30768', '36664 1', '36670 36664', '36680 36670', '97086 1', '97114 97086', '637 1']
+      .map(l => `  ${l}`)
+      .join('\n'),
+  )
+  const lsof = [
+    'envoy 30787 me 21u IPv4 0xe 0t0 TCP *:9871 (LISTEN)',
+    'envoy 36680 me 21u IPv4 0x3 0t0 TCP *:9872 (LISTEN)',
+    'envoy 97114 me 21u IPv4 0x2 0t0 TCP *:9991 (LISTEN)',
+    'ControlCe 637 me 11u IPv4 0x9 0t0 TCP *:5000 (LISTEN)',
+  ].join('\n')
+
+  test("a port held by Envoy under this project's rbt", () => {
+    expect([...projectPorts(lsof, ps, tree, '/w/app')].sort()).toEqual([9871, 9991])
+  })
+
+  test("another project's dashboard, on a port this one might use, is not this one's", () => {
+    expect([...projectPorts(lsof, ps, tree, '/w/other')]).toEqual([9872])
+    expect([...projectPorts(lsof, ps, tree, '/w/ap')]).toEqual([])
+  })
+
+  test('a process with no parents known counts only by its own command', () => {
+    expect([...projectPorts(lsof, ps, new Map(), '/w/app')]).toEqual([])
   })
 })
 

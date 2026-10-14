@@ -142,7 +142,13 @@ for (const surface of ['terminal', 'desktop'] as const) {
     on('process.run', ($, e) => {
       const argv = (e as { argv: string[] }).argv
       if (argv[0] === 'open') opened.push(argv)
-      const stdout = argv[0] === 'lsof' ? 'rbt 1 me 3u IPv4 0t0 TCP 127.0.0.1:9871 (LISTEN)' : ''
+      // The dashboard's listener is this project's own process.
+      const stdout =
+        argv[0] === 'lsof'
+          ? 'rbt 7 me 3u IPv4 0t0 TCP 127.0.0.1:9871 (LISTEN)'
+          : argv[0] === 'ps' && argv[2] === 'pid=,command='
+            ? '  7 /w/app/.venv/bin/python /w/app/.venv/bin/rbt dashboard'
+            : ''
       return { value: { exitCode: 0, stdout, stderr: '' } } as never
     })
 
@@ -680,7 +686,9 @@ test('the poll runs on one interval, and stops when the session ends', async ($,
   on('fs.exists', ($, e) => ({ value: (e as { path: string }).path === '/w/app/.rbtrc' }) as never)
   on('fs.read', () => ({ value: '' }) as never)
   on('process.run', ($, e) => {
-    if ((e as { argv: string[] }).argv[0] === 'ps') polls++
+    // One process list per poll: the parents' list beside it is not counted.
+    const argv = (e as { argv: string[] }).argv
+    if (argv[0] === 'ps' && argv[2] === 'pid=,command=') polls++
     return { value: { exitCode: 0, stdout: '', stderr: '' } } as never
   })
   const start = { cwd: '/w/app', surface: 'terminal', isInteractive: true } as never

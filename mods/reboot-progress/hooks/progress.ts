@@ -133,33 +133,73 @@ export type Health = {
   backend: boolean
 }
 
-/** The band's links: the developer dashboard and the app's front end, while each serves. */
-export type Links = { dashboard: string | null; app: string | null }
+/** The band's links: the developer dashboard, the app's front end and its API, while each serves. */
+export type Links = { dashboard: string | null; app: string | null; api: string | null }
 
 /** `rbt dashboard`'s own default port, for a project whose `.rbtrc` names none. */
 export const DASHBOARD_PORT = 9871
 
 /**
- * The links for an app: the dashboard while it listens; the front end a
- * person opens: the browser SPA's page where the app has one, else (an
- * MCP UI alone) the setup wizard at the backend's root.
+ * The links for an app: the dashboard while it listens; the app, only
+ * ever its front end, the browser SPA's page while its Vite serves (an
+ * MCP UI alone has none); the API, the backend's root while it listens.
  */
 export function appLinks(
   ports: Set<number>,
   app: { backendPort: number; dashboardPort: number; vitePort: number | null; hasWebApp: boolean },
 ): Links {
   const dashboard = ports.has(app.dashboardPort) ? `http://127.0.0.1:${app.dashboardPort}/` : null
-  if (app.hasWebApp) {
-    return { dashboard, app: app.vitePort !== null ? `http://localhost:${app.vitePort}/` : null }
-  }
+  const front = app.hasWebApp && app.vitePort !== null ? `http://localhost:${app.vitePort}/` : null
+  const api = ports.has(app.backendPort) ? `http://localhost:${app.backendPort}/` : null
 
-  return { dashboard, app: ports.has(app.backendPort) ? `http://localhost:${app.backendPort}/` : null }
+  return { dashboard, app: front, api }
 }
 
 /** Ports in LISTEN state from `lsof -nP -iTCP -sTCP:LISTEN` output. */
 export function listeningPorts(lsof: string): Set<number> {
   const ports = new Set<number>()
   for (const m of lsof.matchAll(/:(\d+) \(LISTEN\)/g)) ports.add(Number(m[1]))
+
+  return ports
+}
+
+/** Each process's parent, by pid, from `ps -axo pid=,ppid=` output. */
+export function parentsIn(ps: string): Map<number, number> {
+  const parents = new Map<number, number>()
+  for (const m of ps.matchAll(/^\s*(\d+)\s+(\d+)\s*$/gm)) parents.set(Number(m[1]), Number(m[2]))
+
+  return parents
+}
+
+/** How many parents up a listener's owner may be: Envoy, under the backend or dashboard, under `rbt`, under `uv run`. */
+const OWNER_DEPTH = 4
+
+/**
+ * The ports `dir`'s own processes listen on, in `lsof -nP -iTCP
+ * -sTCP:LISTEN` output: a port counts when its listener, or a process up
+ * to OWNER_DEPTH parents above it, names a path in `dir` in its `ps -axo
+ * pid=,command=` line. Rbt's ports are Envoy's, which runs from a
+ * temporary directory and names no project, so its parents say whose
+ * it is; another project's dashboard on the same port is not this one's.
+ */
+export function projectPorts(lsof: string, ps: string, parents: ReadonlyMap<number, number>, dir: string): Set<number> {
+  const commands = new Map<number, string>()
+  for (const m of ps.matchAll(/^\s*(\d+)\s+(.*)$/gm)) commands.set(Number(m[1]), m[2]!)
+  const names = (pid: number) =>
+    (commands.get(pid) ?? '').split(/\s+/).some(word => {
+      const path = word.replace(/^[^/=]*=/, '').replace(/^['"]|['"]$/g, '')
+      return path === dir || path.startsWith(`${dir}/`)
+    })
+  const isOwn = (pid: number) => {
+    for (let at: number | undefined = pid, up = 0; at !== undefined && at > 1 && up <= OWNER_DEPTH; at = parents.get(at), up++) {
+      if (names(at)) return true
+    }
+    return false
+  }
+  const ports = new Set<number>()
+  for (const m of lsof.matchAll(/^\S+\s+(\d+)\s.*:(\d+) \(LISTEN\)$/gm)) {
+    if (isOwn(Number(m[1]))) ports.add(Number(m[2]))
+  }
 
   return ports
 }
