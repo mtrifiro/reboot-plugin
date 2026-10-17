@@ -24,4 +24,6 @@ resolved_by: "python/references/lifecycle-project-setup.md § Do this"
 
 **Where in the skills.** `python/references/lifecycle-project-setup.md`.
 
-**Checked at 1.6.0.** Still present. `python/references/lifecycle-project-setup.md:194-195` still recommends the bogus-attribute check; no `reveal_type` or `cast(` text found.
+**Checked at 1.6.0.** Covered: `python/references/lifecycle-project-setup.md` § Do this names the `typing.cast(type, ...)` aliases, shows the two typed locals per method and proves the config with `reveal_type` on a typed local, never on `self.state`; `errors.md` has the `Revealed type is "Any"` row. The bogus-attribute recipe is gone.
+
+**Checked at 1.6.1 (2026-10-17).** The framework still emits `State: TypeAlias = typing.cast(type, <api>.<Type>.state)` and the same for every request: on a copy of a fresh build (music-1), `reveal_type(self.state)` is `Any` and `self.state.no_such_field_xyz` type-checks with "Success". The workaround stands; the framework change (a real alias to the user's class) has no upstream issue yet.
