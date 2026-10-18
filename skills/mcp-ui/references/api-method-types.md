@@ -199,14 +199,10 @@ entity's Readers, Writers and UIs go on its own `Type`.
 ## Limits
 
 - `Tool` has only `name` and `title` (1.6.0 `reboot/api.py`); tools carry
-  no MCP annotations (`readOnlyHint` etc.), so Claude asks permission
-  before every call, Readers included, "Always allow" is per tool, and
-  there is no application-side workaround (reboot-crm, 1.6.0).
+  no MCP annotations (`readOnlyHint`, `idempotentHint`), so Claude asks
+  permission before every call, Readers included, "Always allow" is per
+  tool, and there is no application-side workaround (reboot-crm, 1.6.0).
 - `UI()` has no `response=` and no servicer method.
-- Generated tools carry no annotations (`readOnlyHint`,
-  `idempotentHint`), and `Tool()` takes only `name` and `title`, so a
-  host like Claude asks permission on every call, plain reads included
-  (reboot-crm, 1.6.0).
 
 ## Scales as
 

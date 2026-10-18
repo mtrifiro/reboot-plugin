@@ -128,8 +128,7 @@ both. A brand's green becomes `--accent-tint`, never an accent. Keep
 contrast high: body text 7:1 or better, secondary text 4.5:1,
 panels set apart from a tinted page. Saturated color (`--good`, `--warn`,
 `--bad`) encodes exactly one data dimension (severity, health), as a
-`dot` or `pill`; every other status is a neutral `pill` with text. Don't
-use green, amber or red as the accent.
+`dot` or `pill`; every other status is a neutral `pill` with text.
 
 **06 Controls on one surface, labeled.** A `filter-panel`: search full
 width; filters in a grid with a small label above each; view, group

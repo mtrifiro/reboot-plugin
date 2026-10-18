@@ -149,7 +149,7 @@ dev run:dist --frontend-dist-path=frontend/dist
 | `the flag '--port' was set multiple times; it can only be set once, including in the `.rbtrc` file` | Flag already set in `.rbtrc` (any flag name can appear) | Edit `.rbtrc`, or run from a directory with its own `.rbtrc` |
 | `'--name' has been renamed to '--application-name'. Please switch to using '--application-name'` | Deprecated alias in `.rbtrc` or on the command line | Rename the flag |
 | `'--env-file' '.env' does not exist.` | Warning only; app starts without those variables | Create the file, or ignore until secrets are needed |
-| `cannot bind '0.0.0.0:9991': Address already in use` (followed by "This is a bug in the Envoy configuration Reboot generated") | Another process, usually another Reboot app, holds the port; not a Reboot bug | `dev run --port=<other>` in `.rbtrc` |
+| `cannot bind '0.0.0.0:9991': Address already in use`, then "This is a bug in the Envoy configuration Reboot generated" | The port is already held, usually by an orphaned Envoy or another Reboot app; not a Reboot bug | Stop completely (`run/references/stop-restart-reset.md`), or `dev run --port=<port>` in `.rbtrc` |
 | `Failed to find 'protoc-gen-reboot_python'. Please report this bug to the maintainers.` | `rbt` run outside `uv run`; venv `bin/` not on `PATH` | `uv run rbt ...` (or `uv run --project <repo> rbt ...`) |
 
 ## See also
