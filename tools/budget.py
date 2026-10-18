@@ -149,8 +149,9 @@ _VISUAL_SIGNAL = ("the design-look evals stay green, and a first build's screens
                   "a drawn primary view with direct manipulation unless plain was asked")
 CEILINGS = {
     "mcp-ui": Ceiling(
-        49200, was=49100, since="2026-10-11",
-        closes=f"{_VISUAL}; {_NARRATE}; {_TEACH}; before that: {_SLICES}; {_COUNTED}, and "
+        48800, was=49200, since="2026-10-18",
+        closes="the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: "
+               f"{_VISUAL}; {_NARRATE}; {_TEACH}; before that: {_SLICES}; {_COUNTED}, and "
                f"web-app/references/ui-design.md, which mcp-ui/SKILL.md names as "
                f"the principles every front door follows; P1.23, P4.26 "
                f"(mcp-ui/SKILL.md); P4.25, P4.27, P4.32 (api-method-types.md); "
@@ -158,13 +159,14 @@ CEILINGS = {
                f"{_WAVE_3_PYTHON}",
         signal=f"{_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
     "web-app": Ceiling(
-        46700, was=46600, since="2026-10-11",
-        closes=f"{_VISUAL}; {_NARRATE}; {_TEACH}; before that: {_SLICES}; {_COUNTED}; {_WAVE_3_BUILD}; "
+        46400, was=46700, since="2026-10-18",
+        closes="the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: "
+               f"{_VISUAL}; {_NARRATE}; {_TEACH}; before that: {_SLICES}; {_COUNTED}; {_WAVE_3_BUILD}; "
                f"{_WAVE_3_REACT}; P3.94 (react-client.md); {_WAVE_3_PYTHON}",
         signal=f"{_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
     "backend-only": Ceiling(
-        27000, was=26000, since="2026-10-10",
-        closes=_WAVE_3_PYTHON,
+        25900, was=27000, since="2026-10-18",
+        closes="the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: " + _WAVE_3_PYTHON,
         signal="no finding named here is reported again by a project built "
                "after its words landed (findings/, sightings)"),
 }
