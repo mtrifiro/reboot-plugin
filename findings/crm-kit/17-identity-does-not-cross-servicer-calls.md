@@ -8,7 +8,7 @@ target: plugin
 names:
   - python/references/servicer-authorizer.md
   - python/references/rpc-calls.md
-  - python/references/rpc-constructor-calls.md
+  - python/references/rpc-calls.md
 tags: [auth, negative-space]
 cluster: "4.1"
 duplicate_of: cineloop-29

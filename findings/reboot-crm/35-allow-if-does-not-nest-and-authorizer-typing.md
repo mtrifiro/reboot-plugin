@@ -23,6 +23,6 @@ resolved_by: "python/references/auth-rules.md § Never; python/references/auth-c
 
 **Repro.** Not recorded.
 
-**Where in the skills.** `python/references/auth-custom-predicates.md` (state annotation note ~line 77, helper example ~line 112 returning `AuthorizerRule[TaskListState, Any]`), `python/references/auth-rules.md`.
+**Where in the skills.** `python/references/auth-custom-predicates.md` (state annotation note ~line 77, helper example ~line 112 returning `AuthorizerRule[TaskListState, Any]`), `python/references/auth-allow-if.md`.
 
 **Checked at 1.6.0.** `auth-custom-predicates.md` line ~77 still says not to use `Authorizer.StateType`, and line ~112 still shows `AuthorizerRule[TaskListState, Any]`; no text says rules do not nest.

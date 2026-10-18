@@ -19,7 +19,7 @@ docs: ""
 Implementing a method declared `factory=True` on its `Writer(...)` or
 `Transaction(...)`: the actor's explicit creation path. Calling it
 (`Service.<ctor>(context, id)`, the `(ref, response)` tuple):
-`rpc-constructor-calls.md`; exact signature: `api-methods.md`.
+`rpc-calls.md`; exact signature: `api-methods.md`.
 
 ## Do this
 
@@ -75,7 +75,7 @@ await account.deposit(context, amount=request.initial_deposit)
   constructor method.
 - **A "create or re-open" constructor.** On an existing actor it aborts
   `StateAlreadyConstructed`; get-or-create from the caller
-  (`rpc-constructor-calls.md` § Never).
+  (`rpc-calls.md` § Never).
 - **Stamping `context.auth` in a constructor reached from another
   servicer.** A nested `create` is app-internal with `context.auth`
   `None`, so an "owner" or first history entry comes out empty
@@ -89,7 +89,7 @@ await account.deposit(context, amount=request.initial_deposit)
   `Transaction(mode=Exclusive(), factory=True)` from the start.
 - **A field added to the constructor later, expected on existing
   actors.** Their constructor never reruns, so it stays at its zero
-  value; allocate lazily (`rpc-refs.md` § Never).
+  value; allocate lazily (`rpc-calls.md` § Never).
 - **Re-deriving a `uuid4()` id minted in the constructor.** Reading it
   back from state is fine (`patterns-time-and-randomness.md`).
 
@@ -124,6 +124,6 @@ await account.deposit(context, amount=request.initial_deposit)
 
 ## See also
 
-- [`rpc-constructor-calls.md`](rpc-constructor-calls.md), how callers invoke a constructor
+- [`rpc-calls.md`](rpc-calls.md), how callers invoke a constructor
 - [`lifecycle-initialize-hook.md`](lifecycle-initialize-hook.md), singletons and replayed creates
 - [`api-methods.md`](api-methods.md), the exact factory method signature

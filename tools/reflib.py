@@ -62,7 +62,7 @@ class Ref:
 
     @property
     def rel(self) -> str:
-        """Path under skills/, e.g. python/references/rpc-refs.md."""
+        """Path under skills/, e.g. python/references/rpc-calls.md."""
         return str(self.path.relative_to(SKILLS))
 
     @property

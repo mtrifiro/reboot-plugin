@@ -25,4 +25,4 @@ resolved_by: "python/references/servicer-authorizer.md § When to write it"
 
 **Where in the skills.** Not recorded.
 
-**Checked at 1.6.0.** `python/references/servicer-authorizer.md` § When to write it tabulates the modes (dev allowed with warning; harness denied as in production); `auth-rules.md` and `api-methods.md` mention `rbt.create_external_context_as(name, user_id)` for tests.
+**Checked at 1.6.0.** `python/references/servicer-authorizer.md` § When to write it tabulates the modes (dev allowed with warning; harness denied as in production); `auth-allow-deny.md` and `api-methods.md` mention `rbt.create_external_context_as(name, user_id)` for tests.

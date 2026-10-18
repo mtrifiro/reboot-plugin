@@ -6,14 +6,14 @@ reboot_version: 1.5.0
 severity: unrated
 target: plugin
 names:
-  - python/references/rpc-refs.md
+  - python/references/rpc-calls.md
   - python/references/testing-harness.md
   - python/references/patterns-common-gotchas.md
 tags: [negative-space, error-text, testing]
 cluster: "4.1"
 still_applies: unknown
 status: Resolved
-resolved_by: "python/references/rpc-refs.md § Never"
+resolved_by: "python/references/rpc-calls.md § Never"
 ---
 
 # A ref() is bound to the first context that uses it; the rule is documented only under "concurrent callers"

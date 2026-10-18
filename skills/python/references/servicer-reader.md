@@ -60,12 +60,12 @@ class ChatRoomServicer(ChatRoom.Servicer):
   calls: the inner call is app-internal with `context.auth` `None`,
   silently wrong. Pass the viewer explicitly (`servicer-authorizer.md`
   § Never).
-- `self.state_id`: use `self.ref().state_id` (`rpc-refs.md`).
+- `self.state_id`: use `self.ref().state_id` (`rpc-calls.md`).
 
 ## Limits
 
 - Reading a never-constructed actor aborts `StateNotConstructed`
-  (`rpc-refs.md`).
+  (`rpc-calls.md`).
 - A fan-out reader of about 150 actors did not finish inside the
   request window (`patterns-cross-actor-reads.md`).
 - A reader fanning out from a read-mostly actor may return the other

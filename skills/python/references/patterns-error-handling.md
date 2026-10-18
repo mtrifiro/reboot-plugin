@@ -104,5 +104,5 @@ except Showing.HoldSeatsAborted as aborted:
 ## See also
 
 - [`api-errors.md`](api-errors.md), declaring and raising typed errors
-- [`rpc-refs.md`](rpc-refs.md), probing existence via `StateNotConstructed`
+- [`rpc-calls.md`](rpc-calls.md), probing existence via `StateNotConstructed`
 - [`react-generated-client.md`](react-generated-client.md), errors in the browser

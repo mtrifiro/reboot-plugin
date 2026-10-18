@@ -399,6 +399,12 @@ section. Add or change a trap in its owning reference, not here. -->
 - Treat `has_verified_token` as "is a user of this app"
 
 **`rpc-calls.md`**
+- Assume a reader on a missing actor returns zero-valued state
+- `self.state_id`
+- `ChatRoomServicer().send(...)`
+- One ref used from two contexts (e.g. `program = Program.ref("BS-CS")`, called as the registrar and again as a second user)
+- Expect `Service.create(...)` / a factory on an existing actor to rerun its body (the second-constructor-call bullet below). A field added to the constructor later is never back-filled on existing actors (`InvalidStateRefError: The 'state_id' option must be at least 1 character(s) long` when used as a ref); allocate lazily
+- Expect the caller's identity to travel through a ref call from inside a servicer
 - `await account.deposit(context, DepositRequest(amount=100))`
 - A `dict` or different model in that slot (`deposit(context, {"amount": 1})`)
 - `deposit(request)` without the context, or a request in the options slot
@@ -407,8 +413,6 @@ section. Add or change a trap in its owning reference, not here. -->
 - Forwarding `**kwargs: dict[str, str]` into a generated method
 - Relying on the caller's identity in the callee
 - A writer cycle
-
-**`rpc-constructor-calls.md`**
 - `await Account.ref(account_id).open(context)`
 - `Lab.create(context, id)` on a type with no `factory=True` method
 - Expecting a second constructor call to be a no-op. Outside an already-used key it aborts `StateAlreadyConstructed`, whatever the constructor branches on (`context.constructor` changes nothing); a retrying workflow loops forever (reboot-crm-68, 1.6.0). A used key (`initialize`'s automatic per-(actor, method) key, or a repeated `.idempotently(alias)`) returns the memoized result without running the body. Get-or-create
@@ -420,14 +424,6 @@ section. Add or change a trap in its owning reference, not here. -->
 - Expecting framework-side batching
 - A subscribed reader that `forall`s over a large or growing set, or fans out to readers that fan out again
 - `forall` over a writer from a `WriterContext`
-
-**`rpc-refs.md`**
-- Assume a reader on a missing actor returns zero-valued state
-- `self.state_id`
-- `ChatRoomServicer().send(...)`
-- One ref used from two contexts (e.g. `program = Program.ref("BS-CS")`, called as the registrar and again as a second user)
-- Expect `Service.create(...)` / a factory on an existing actor to rerun its body (`rpc-constructor-calls.md` § Never). A field added to the constructor later is never back-filled on existing actors (`InvalidStateRefError: The 'state_id' option must be at least 1 character(s) long` when used as a ref); allocate lazily
-- Expect the caller's identity to travel through a ref call from inside a servicer
 
 **`scheduling-basic.md`**
 - `asyncio.create_task(...)` / `asyncio.sleep(...)` for delayed work

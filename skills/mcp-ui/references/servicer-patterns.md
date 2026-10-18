@@ -175,4 +175,4 @@ python workflow parts, don't improvise:
 
 - [`api-method-types.md`](api-method-types.md), the API these implement
 - [`servicer-workflow.md`](../../python/references/servicer-workflow.md), workflow body, part by part
-- [`rpc-constructor-calls.md`](../../python/references/rpc-constructor-calls.md), constructor call semantics
+- [`rpc-calls.md`](../../python/references/rpc-calls.md), constructor call semantics

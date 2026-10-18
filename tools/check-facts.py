@@ -19,7 +19,7 @@ rule survives. Every reported loss must be either restored or justified.
 Usage:
     tools/check-facts.py                  # vs HEAD
     tools/check-facts.py --base 18a2073   # vs a commit
-    tools/check-facts.py --file python/references/rpc-refs.md
+    tools/check-facts.py --file python/references/rpc-calls.md
 """
 
 from __future__ import annotations

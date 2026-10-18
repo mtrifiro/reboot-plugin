@@ -173,4 +173,4 @@ async def control_loop(
 
 - [`servicer-workflow-external.md`](servicer-workflow-external.md), non-Reboot calls and the clock
 - [`servicer-workflow-loop.md`](servicer-workflow-loop.md), what `per_iteration` iterates over
-- [`rpc-refs.md`](rpc-refs.md), constructing refs and ids
+- [`rpc-calls.md`](rpc-calls.md), constructing refs and ids

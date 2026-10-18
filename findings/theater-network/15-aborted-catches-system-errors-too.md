@@ -8,12 +8,12 @@ target: plugin
 names:
   - python/references/api-errors.md
   - python/references/patterns-error-handling.md
-  - python/references/rpc-constructor-calls.md
+  - python/references/rpc-calls.md
 tags: [negative-space, error-text]
 cluster: "4.1"
 still_applies: unknown
 status: Resolved
-resolved_by: "python/references/patterns-error-handling.md § Never; python/references/rpc-constructor-calls.md § Never"
+resolved_by: "python/references/patterns-error-handling.md § Never; python/references/rpc-calls.md § Never"
 ---
 
 # Generated <Method>Aborted catches SYSTEM errors too

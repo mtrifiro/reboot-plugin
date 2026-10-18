@@ -151,7 +151,7 @@ cineloop-17).
 An aggregate keyed by date (today's sales) is built by its first write,
 so until then its reader aborts `StateNotConstructed` and the
 dashboard reads an empty day as an error
-([`rpc-refs.md`](rpc-refs.md)). Give it a long-lived owner that answers
+([`rpc-calls.md`](rpc-calls.md)). Give it a long-lived owner that answers
 for every period: a ledger actor with an `OrderedMap` of closed items
 and a per-period totals map, whose reader returns zeros for a period
 with no entry; or catch the abort in the reader and return the zero

@@ -25,4 +25,4 @@ resolved_by: "python/references/auth-rules.md § Self-scheduled workflows need `
 
 **Where in the skills.** Not recorded.
 
-**Checked at 1.6.0.** `python/references/auth-rules.md` § Self-scheduled workflows need `is_app_internal` shows the WRONG owner-only rule and the RIGHT `any=[state_id_is_user_id, is_app_internal]`, calling it the canonical rule for user-owned actors with background work.
+**Checked at 1.6.0.** `python/references/auth-built-in-predicates.md` § Self-scheduled workflows need `is_app_internal` shows the WRONG owner-only rule and the RIGHT `any=[state_id_is_user_id, is_app_internal]`, calling it the canonical rule for user-owned actors with background work.

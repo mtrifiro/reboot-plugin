@@ -6,13 +6,13 @@ reboot_version: 1.4.1
 severity: unrated
 target: plugin
 names:
-  - python/references/rpc-constructor-calls.md
+  - python/references/rpc-calls.md
 tags: [contradiction, negative-space]
 cluster: "4.1"
 duplicate_of: showtime-32
 still_applies: yes
 status: Resolved
-resolved_by: "python/references/rpc-constructor-calls.md § Never"
+resolved_by: "python/references/rpc-calls.md § Never"
 ---
 
 # rpc-constructor-calls.md says use Service.create for factory-less types, but codegen emits none

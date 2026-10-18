@@ -22,6 +22,6 @@ resolved_by: "python/references/auth-custom-predicates.md § Errors you will see
 
 **Repro.** The reference's `is_owner` against a generated `<Type>.Authorizer(method=allow_if(all=[is_owner]))`, then `uv run mypy backend/`.
 
-**Where in the skills.** `python/references/auth-custom-predicates.md`, Do this; `python/references/auth-rules.md`.
+**Where in the skills.** `python/references/auth-custom-predicates.md`, Do this; `python/references/auth-allow-if.md`.
 
 **Resolution (2026-10-10).** A row in `auth-custom-predicates.md` § Errors you will see for the `ContravariantStateType` type-var error, with the `Any` plus `isinstance` form.

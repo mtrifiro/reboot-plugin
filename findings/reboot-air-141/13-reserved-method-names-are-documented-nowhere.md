@@ -12,7 +12,7 @@ tags: [negative-space, error-text]
 cluster: "4.1"
 still_applies: yes
 status: Resolved
-resolved_by: "python/references/rpc-refs.md § Limits"
+resolved_by: "python/references/rpc-calls.md § Limits"
 ---
 
 # Reserved method names are documented nowhere

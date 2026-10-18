@@ -6,13 +6,13 @@ reboot_version: 1.6.0
 severity: yellow
 target: framework
 names:
-  - python/references/rpc-refs.md
+  - python/references/rpc-calls.md
 tags: [error-text]
 cluster: ""
 duplicate_of: reboot-air-141-13
 still_applies: yes
 status: Resolved
-resolved_by: "python/references/rpc-refs.md § Limits"
+resolved_by: "python/references/rpc-calls.md § Limits"
 ---
 # A Reader named schedule fails rbt generate with only "protoc failed"
 

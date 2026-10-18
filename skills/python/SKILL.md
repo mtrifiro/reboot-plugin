@@ -82,7 +82,7 @@ each with the file that explains it:
   `await ref.deposit(context, DepositRequest(amount=10))`. The actor's
   ID is `self.ref().state_id` in writer/reader/transaction methods and
   `context.state_id` in workflows; `self.state_id` raises
-  `AttributeError` (`references/rpc-calls.md`, `references/rpc-refs.md`).
+  `AttributeError` (`references/rpc-calls.md`).
 - **`.rbtrc` is line-based**, not YAML: `<subcommand> <flag>` per line,
   with `--application-name=<app>` (canonical since Reboot 1.0.4;
   `--name` is a deprecated alias that warns)
@@ -155,8 +155,6 @@ _Prove_: building to the accepted design:
 - `references/servicer-reader.md`: Mutating `self.state` in a reader is silently discarded; signature must match the API; reader-to-reader calls; subscription re-runs.
 - `references/servicer-transaction.md`.
 - `references/servicer-writer.md`: Writers mutate one actor: no writes to others, no external calls, schedule only on self; errors roll back.
-- `references/rpc-constructor-calls.md`.
-- `references/rpc-refs.md`.
 - `references/servicer-workflow.md`: only when you declared a `Workflow`.
 - `references/agent-pydantic-ai.md`: only when the backend calls an LLM.
 - `references/agent-tools.md`: only when an LLM agent needs tools that read or change Reboot state.
@@ -313,10 +311,8 @@ only what the task needs (the lists above say when). Full catalog:
 - `references/auth-rules.md`: The Authorizer's Rules, `allow()`, `deny()`, `allow_if` and the Built-in Predicates
 
 **RPC**
-- `references/rpc-calls.md`: Call Actor Methods with Kwargs and a Context
-- `references/rpc-constructor-calls.md`: Call a Constructor as `Type.<ctor>(context, id, ...)`
+- `references/rpc-calls.md`: Call Actors, Refs, Methods and Constructors
 - `references/rpc-forall.md`: Fan Out Calls with `Service.forall(ids).method(context)`
-- `references/rpc-refs.md`: Get Actor References with `Service.ref(id)`
 
 **Scheduling**
 - `references/scheduling-basic.md`: Schedule Future Work with `ref.schedule(when=...)`

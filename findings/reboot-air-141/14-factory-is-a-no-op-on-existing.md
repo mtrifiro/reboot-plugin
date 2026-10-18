@@ -8,7 +8,7 @@ target: plugin
 names:
   - python/references/api-schema-evolution.md
   - python/references/servicer-constructor.md
-  - python/references/rpc-constructor-calls.md
+  - python/references/rpc-calls.md
   - python/references/state-collections.md
 tags: [contradiction, negative-space, error-text]
 cluster: "4.1"

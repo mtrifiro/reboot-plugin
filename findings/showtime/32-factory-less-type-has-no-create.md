@@ -6,12 +6,12 @@ reboot_version: 1.4.1
 severity: unrated
 target: plugin
 names:
-  - python/references/rpc-constructor-calls.md
+  - python/references/rpc-calls.md
 tags: [negative-space, contradiction]
 cluster: "4.1"
 still_applies: yes
 status: Resolved
-resolved_by: "python/references/rpc-constructor-calls.md § Never"
+resolved_by: "python/references/rpc-calls.md § Never"
 ---
 
 # A type with no factory=True gets no generated create

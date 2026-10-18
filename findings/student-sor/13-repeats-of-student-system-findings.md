@@ -6,7 +6,7 @@ reboot_version: 1.5.0
 severity: unrated
 target: plugin
 names:
-  - python/references/rpc-refs.md
+  - python/references/rpc-calls.md
   - python/references/stdlib-ordered-map.md
   - python/references/patterns-common-gotchas.md
   - run/SKILL.md
@@ -14,7 +14,7 @@ tags: [contradiction, negative-space, operations]
 cluster: "4.1"
 still_applies: yes
 status: Resolved
-resolved_by: "python/references/rpc-refs.md § Do this; python/references/stdlib-ordered-map.md § Errors you will see"
+resolved_by: "python/references/rpc-calls.md § Do this; python/references/stdlib-ordered-map.md § Errors you will see"
 ---
 
 # Repeats of student-system findings, hit again
@@ -29,4 +29,4 @@ resolved_by: "python/references/rpc-refs.md § Do this; python/references/stdlib
 
 **Checked at 1.6.0.** `python/references/rpc-refs.md` line ~105 still says reader returns zero-valued state; `run/SKILL.md` has no stop/restart guidance. The `MixedContextsError` rule now exists in `patterns-common-gotchas.md` §20 but not in `rpc-refs.md`.
 
-**Resolution (2026-10-10).** `rpc-refs.md` § Do this ("Does this actor exist?") says a reader on a never-constructed actor aborts `StateNotConstructed` for every type, with or without a factory, and shows the `isinstance(aborted.error, StateNotConstructed)` probe; § Never forbids assuming zero state; the Errors table carries the per-probe WARNING. `stdlib-ordered-map.md` has the `SearchAborted`/`RangeAborted` row and `rpc-constructor-calls.md` the `.idempotently()` constructor row.
+**Resolution (2026-10-10).** `rpc-calls.md` § Do this ("Does this actor exist?") says a reader on a never-constructed actor aborts `StateNotConstructed` for every type, with or without a factory, and shows the `isinstance(aborted.error, StateNotConstructed)` probe; § Never forbids assuming zero state; the Errors table carries the per-probe WARNING. `stdlib-ordered-map.md` has the `SearchAborted`/`RangeAborted` row and `rpc-calls.md` the `.idempotently()` constructor row.

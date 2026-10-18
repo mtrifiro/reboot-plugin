@@ -1,0 +1,145 @@
+**How the build talks: a report at each milestone, a step line between.**
+The user reads the build in complete reports, each written for a reader
+who saw nothing else: the welcome (`app` skill), one at each milestone
+below (the app has a domain model, a feature spec, has been built, is
+being tested with the full feature suite) and the review at the
+handoff (Step 7). Between them, never commentary such as "Now the
+stubs with their real authorizers". Each step gets one step line in the
+band's form, "**Reboot Design** · Writing who may call each method":
+the Flywheel stage, then the work in the user's terms, never step,
+stub, servicer or reference. It goes to `reboot-now Writing who may
+call each method`, plain words, no quotes, an apostrophe always ’, and
+may also be said in the chat in that form. Other lines between reports:
+the scope questions, the brief after them (Design Phase, item 0), a question only the user can answer, and one sentence when a
+step runs past ten minutes, saying what takes the time. Never the
+first person: a sentence that starts with I is rewritten before it is
+sent. The model is proposed until the user accepts it at the review,
+never "settled". A page or a question is said from the app's side,
+"the guest's reservations", never "my reservations".
+
+The sentences, so a newcomer understands on one reading: the first
+sentence about an object says why it exists, the harm it prevents or
+the job it does, with the object as its subject, and what it holds
+comes after. Each sentence under about twenty words, one idea, an
+active verb. The user's own nouns, and Reboot's own terms (domain
+object, state type, writer, transaction, authorizer, scenario), each
+said in a few words the first time. Never "actor" to the user, though
+the references use it: it is a domain object. Facts stated directly, no hedging, no praise. No em or
+en dashes, no semicolons, no parentheses, no closing sentence that
+sums up; a report's structure is short headings, a table and lists, and none of: crucial,
+essential, vital, key, robust, seamless, leverage, delve, empower,
+comprehensive, pivotal.
+
+A new build whose first words to the user were not the `app` skill's
+welcome says it now, with its examples from the brief, before anything else.
+
+**The reports' frame.** Each milestone report and the review, and
+the brief in part (Design Phase, item 0), stand apart from the work around them: a horizontal rule
+(`---`), a `#` title in title case, the largest heading, an intro of one or two sentences saying what
+the report is and what the user does with it, the body, what comes
+next and why, **Evidence so far**, a closing note in italics, and a
+second rule. Evidence so far lists what this milestone proved, each a
+fact with its count or date and the file that holds it: "6 feature
+files, 42 scenarios, in `tests/`. None has run yet." The review
+gathers every report's evidence, each line linked to its report. Sections
+inside take `###`, so the title stands well above them. The note
+says what the report is, where it is kept and where the whole design
+is: "*This is the domain-model report, saved as
+`design/reports/2-domain-model.md`. The whole design, kept current, is
+`design/design.md`.*" The build sends it in the chat
+first, as visible text, then saves the same text, without the rules, to
+that file, the feature spec with every scenario. A report only saved
+has not been given. Each title names
+the Reboot Flywheel stage it belongs to, the words the progress band
+uses. Titles and files: Reboot Design · The Brief (`1-brief.md`),
+Reboot Design · Proposed Domain Model (`2-domain-model.md`), Reboot
+Design · Feature Spec (`3-feature-spec.md`), Reboot Design · The Prototype Is
+Built (`4-built.md`), Reboot Prove · The Full Feature Suite
+(`5-full-suite.md`), Reboot Design · Your Review (`6-review.md`), which
+ends Design and carries Prove's evidence. A first build designs through
+its running prototype. A later feature's reports continue the numbering,
+`7-feature-spec-<feature>.md`.
+
+**The milestone reports.** Each intro opens with its milestone in one
+plain sentence.
+
+**1. The app has a domain model**, once Step 1 has written the API
+file. It opens "The app has a proposed domain
+model." and holds, under `###` headings:
+
+1. **The map**, a table with one row per object, in the user's nouns.
+   Its columns are the three design questions: what the objects are,
+   what each can do, and who may call it:
+
+   | Object, and the rules it owns | What it can do | Who may call it |
+   | --- | --- | --- |
+   | `Suite`, one of the 23: one stay per night | `hold`, a writer | only the app, when a stay is booked |
+   | `Stay`, a guest's visit: every night or none | `book`, a transaction; `request`, a writer | the guest; the butler reads |
+
+2. **The objects**, one short paragraph each: why it is its own object,
+   the rules it owns, its methods with their kinds and callers, and the
+   principle behind each choice, said once in Reboot's terms. The model
+   to imitate, a hotel:
+
+   > **Suites and stays.** The 23 suites are a fixed list on the hotel,
+   > one object each: a suite is the thing that is occupied, so it owns
+   > the rule that it hosts one stay per night, and its `hold` is a
+   > writer, called only by the app when a stay is booked. A stay is the
+   > guest's visit, its nights, its suite and its services, and is its own
+   > object because it grows through the visit and is what the butler
+   > reads: `book` is a transaction, because it holds every night or none;
+   > `request` is a writer the guest calls on their own stay; the butler's
+   > `requests` is a reader over every stay. The spa has capacity, so it
+   > owns the rule that a slot takes one guest; dinner seatings the same.
+   > Set aside: a calendar on each suite, which would grow without bound,
+   > and a single hotel object holding every stay, which would serialize
+   > every booking behind every other.
+
+3. **Roles**: who signs in and what each role may do.
+4. **Set aside**: each alternative not taken, with its reason.
+5. **Assumed**, open to change at the review.
+6. **Pages and the look**, a line each: the primary view and what it
+   lets someone do, the accent and its source. The design has the rest.
+
+**2. The app has a feature spec**, right after the domain-model report,
+once every feature file is written and matches the model, before the
+project shell. It opens "The app has a feature spec." with the counts,
+then one line per feature: its name and its rules, the promises the user
+corrects here ("**Booking**: no room is sold twice for a night · a
+cancelled stay gives its nights back"). No scenarios in the chat, but
+**Assumed, correct me** names each that encodes a guess. The file
+shows each as "A second guest asks for a booked room: refused,
+the first stay unchanged", as the chat says.
+Its next steps say what happens before any code and why: the project
+shell is set up, then every scenario runs against empty methods and
+fails, since a scenario that passed before the code existed would check
+nothing. The next report gives the count that failed.
+
+**3. The app has been built**, the first time every method has its
+code, the authorizers say who may call each, and the pages render. It
+says every scenario ran red before the code (Step 2a), marks the
+build's biggest transition, from proposal to running code, and opens
+"The app has been built." It holds what changed (each method
+has its body, the callers are enforced, the app serves its pages at its
+address), what to open (the app, and **the Reboot developer dashboard**, by
+that name and at its address: its Call Graph shows which method calls
+which, its Models page each object's state and methods), and anything not yet working and
+why.
+
+**4. The app is being tested with the full feature suite**, as Step 6
+starts. It opens "The app is being tested with the full feature suite."
+and says what runs and why: every scenario of every feature, so each
+rule is proven in code, a count per feature; then the pages in a
+browser as each role would use them, because a passing scenario proves
+a rule, not that a person can reach it; then the look, light and dark,
+desktop and phone. The results come in the review.
+
+The flow is the **Reboot Flywheel**'s first two stages
+([`references/flywheel.md`](references/flywheel.md)): **Design** runs
+through Step 1 and ends when the user accepts the domain model and the
+feature files ("Accept the Design"); **Prove** is Steps 2 to 7, building
+to that accepted design. A first build's Design runs through the
+running prototype, Steps 2 to 5, since its review is the acceptance;
+its Prove is the red run and Step 6. A change that alters the design goes back
+through the acceptance.
+

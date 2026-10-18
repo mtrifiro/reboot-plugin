@@ -27,4 +27,4 @@ resolved_by: "web-app/SKILL.md § Auth in Web Apps; python/references/servicer-a
 
 **Where in the skills.** `web-app/SKILL.md` (auth sequence, steps 1 and 12) versus `python/references/servicer-authorizer.md`; `python/references/auth-custom-predicates.md`.
 
-**Checked at 1.6.0.** Still present. `web-app/SKILL.md:103-111` still says to omit `authorizer()` early; `python/references/servicer-authorizer.md:60-66` says write rules from day one for `oauth=` apps, so the two disagree. `python/references/auth-rules.md:38-48` does not say in-app calls carry no user identity.
+**Checked at 1.6.0.** Still present. `web-app/SKILL.md:103-111` still says to omit `authorizer()` early; `python/references/servicer-authorizer.md:60-66` says write rules from day one for `oauth=` apps, so the two disagree. `python/references/auth-built-in-predicates.md:38-48` does not say in-app calls carry no user identity.

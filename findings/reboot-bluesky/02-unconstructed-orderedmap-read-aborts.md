@@ -7,7 +7,7 @@ severity: unrated
 target: plugin
 names:
   - python/references/stdlib-ordered-map.md
-  - python/references/rpc-refs.md
+  - python/references/rpc-calls.md
 tags: [negative-space, contradiction]
 cluster: "4.1"
 duplicate_of: student-system-02

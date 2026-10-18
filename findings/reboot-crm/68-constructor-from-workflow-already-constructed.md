@@ -7,12 +7,12 @@ severity: yellow
 target: plugin
 names:
   - python/references/servicer-constructor.md
-  - python/references/rpc-constructor-calls.md
+  - python/references/rpc-calls.md
 tags: [contradiction, error-text, negative-space]
 cluster: "4.1"
 still_applies: yes
 status: Resolved
-resolved_by: "python/references/servicer-constructor.md § Never; python/references/rpc-constructor-calls.md § Never"
+resolved_by: "python/references/servicer-constructor.md § Never; python/references/rpc-calls.md § Never"
 ---
 
 # A constructor called from a workflow on an actor that exists raises StateAlreadyConstructed

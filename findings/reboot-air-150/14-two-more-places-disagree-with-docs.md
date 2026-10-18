@@ -7,12 +7,12 @@ severity: unrated
 target: plugin
 names:
   - python/references/lifecycle-initialize-hook.md
-  - python/references/rpc-refs.md
+  - python/references/rpc-calls.md
 tags: [contradiction, negative-space]
 cluster: "8.4"
 still_applies: yes
 status: Resolved
-resolved_by: "python/references/rpc-refs.md § Do this; python/references/lifecycle-initialize-hook.md § Errors you will see"
+resolved_by: "python/references/rpc-calls.md § Do this; python/references/lifecycle-initialize-hook.md § Errors you will see"
 ---
 
 # Two more places the plugin references disagree with docs.reboot.dev (constructors, readers on unconstructed state)
@@ -27,4 +27,4 @@ resolved_by: "python/references/rpc-refs.md § Do this; python/references/lifecy
 
 **Checked at 1.6.0.** `lifecycle-initialize-hook.md` line 13 still says constructors are a no-op on existing actors (the callout does say `.idempotently` is needed for repeat calls); `rpc-refs.md` line ~105 still says zero-valued state.
 
-**Resolution (2026-10-10).** `rpc-refs.md` § Do this ("Does this actor exist?") says a reader on a never-constructed actor aborts `StateNotConstructed` for every type, with or without a factory, and shows the `isinstance(aborted.error, StateNotConstructed)` probe; § Never forbids assuming zero state; the Errors table carries the per-probe WARNING. `stdlib-ordered-map.md` has the `SearchAborted`/`RangeAborted` row and `rpc-constructor-calls.md` the `.idempotently()` constructor row.
+**Resolution (2026-10-10).** `rpc-calls.md` § Do this ("Does this actor exist?") says a reader on a never-constructed actor aborts `StateNotConstructed` for every type, with or without a factory, and shows the `isinstance(aborted.error, StateNotConstructed)` probe; § Never forbids assuming zero state; the Errors table carries the per-probe WARNING. `stdlib-ordered-map.md` has the `SearchAborted`/`RangeAborted` row and `rpc-calls.md` the `.idempotently()` constructor row.

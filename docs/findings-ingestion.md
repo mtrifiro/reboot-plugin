@@ -50,7 +50,7 @@ reference) stays free. That still shapes everything below.
 
 **Most open items are real.** A probe of 55 key phrases from the open
 items against today's files found about one in eight already covered
-(the `StateNotConstructed`-on-read family in `rpc-refs.md`, `expunge
+(the `StateNotConstructed`-on-read family in `rpc-calls.md`, `expunge
 --yes` in `stop-restart-reset.md`, restyling in `ui-design.md`). The rest
 are genuinely absent.
 
@@ -342,7 +342,7 @@ allowance recorded in `budget.py` against the findings named there
   a memoized call (P3.144); validation can re-submit a `per_workflow`
   transaction after completion (P3.152); drive post-commit phases from
   committed state (P3.154); the durable backoff pattern (P3.147).
-- **`rpc-refs.md`**: already says a reader on a missing actor aborts;
+- **`rpc-calls.md`**: already says a reader on a missing actor aborts;
   flip P3.66, P3.120, P3.128 and the duplicates; add the
   `MixedContextsError` rule beside `ref()` if still absent.
 - **`patterns-cross-actor-reads.md`** (free): an `OrderedMap` hop inside

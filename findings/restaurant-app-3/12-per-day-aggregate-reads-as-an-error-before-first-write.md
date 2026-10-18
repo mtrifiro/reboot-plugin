@@ -6,7 +6,7 @@ reboot_version: 1.6.0
 severity: yellow
 target: plugin
 names:
-  - python/references/rpc-refs.md
+  - python/references/rpc-calls.md
   - python/references/patterns-cross-actor-reads.md
 tags: [pattern, negative-space]
 cluster: ""

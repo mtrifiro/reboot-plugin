@@ -6,7 +6,7 @@ reboot_version: 1.4.0
 severity: unrated
 target: plugin
 names:
-  - python/references/rpc-constructor-calls.md
+  - python/references/rpc-calls.md
   - python/references/servicer-constructor.md
 tags: [negative-space]
 cluster: "4.1"

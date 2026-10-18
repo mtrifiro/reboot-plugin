@@ -156,7 +156,7 @@ Two generated shapes you do not write:
 ## Limits
 
 - Some entry names are reserved by the ref API and refused by codegen;
-  the list is in [`rpc-refs.md`](rpc-refs.md) § Limits.
+  the list is in [`rpc-calls.md`](rpc-calls.md) § Limits.
 - A state type named exactly `User` is auto-constructed: with
   `Application(oauth=...)`, one `User` per signed-in identity on first
   access, state ID `context.auth.user_id`. A `User` type without
@@ -190,4 +190,4 @@ Two generated shapes you do not write:
 
 - [`api-pydantic.md`](api-pydantic.md), fields, defaults, generated names
 - [`servicer-workflow.md`](servicer-workflow.md), implementing a `Workflow`
-- [`rpc-constructor-calls.md`](rpc-constructor-calls.md), calling a `factory=True` method
+- [`rpc-calls.md`](rpc-calls.md), calling a `factory=True` method

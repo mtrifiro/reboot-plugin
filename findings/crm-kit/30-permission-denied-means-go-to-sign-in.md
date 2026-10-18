@@ -26,4 +26,4 @@ resolved_by: "python/references/auth-rules.md § Never; python/references/servic
 
 **Where in the skills.** Not recorded.
 
-**Checked at 1.6.0.** `servicer-authorizer.md` § Never and `auth-rules.md` § Never say anonymous callers get `PermissionDenied` from that rule.
+**Checked at 1.6.0.** `servicer-authorizer.md` § Never and `auth-allow-if.md` § Never say anonymous callers get `PermissionDenied` from that rule.

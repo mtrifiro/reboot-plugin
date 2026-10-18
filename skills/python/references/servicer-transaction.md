@@ -170,4 +170,4 @@ on an in-system actor that schedules the HTTP send in a workflow, then
 
 - [`servicer-workflow-external.md`](servicer-workflow-external.md), external calls and N-item loops
 - [`patterns-load-and-benchmarking.md`](patterns-load-and-benchmarking.md), measured costs and method
-- [`rpc-refs.md`](rpc-refs.md), refs, existence probes, IDs
+- [`rpc-calls.md`](rpc-calls.md), refs, existence probes, IDs

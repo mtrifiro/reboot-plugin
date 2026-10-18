@@ -110,7 +110,7 @@ whole hook under one token instead (1.6.0 source).
   Build payloads from persisted state or never-changing inputs
   (showtime, 1.4.1).
 - **Calling an explicit constructor again expecting a no-op**
-  (`rpc-constructor-calls.md` § Never). A bare `create` in `initialize`
+  (`rpc-calls.md` § Never). A bare `create` in `initialize`
   is safe on later boots only because its persisted key replays first.
 - **A bare `.spawn()` from `initialize`.** It raises
   `IdempotencyRequiredError` (observed at 1.6.0). Write

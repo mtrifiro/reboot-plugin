@@ -6,14 +6,14 @@ reboot_version: 1.6.0
 severity: yellow
 target: plugin
 names:
-  - python/references/rpc-constructor-calls.md
+  - python/references/rpc-calls.md
   - python/references/servicer-constructor.md
 tags: [auth, negative-space]
 cluster: "4.1"
 duplicate_of: cineloop-29
 still_applies: yes
 status: Resolved
-resolved_by: "python/references/rpc-constructor-calls.md § Never; python/references/servicer-constructor.md § Never"
+resolved_by: "python/references/rpc-calls.md § Never; python/references/servicer-constructor.md § Never"
 ---
 
 # context.auth is None inside a factory create reached from another actor's transaction

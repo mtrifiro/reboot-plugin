@@ -12,7 +12,7 @@ cluster: "4.1"
 duplicate_of: reboot-air-141-13
 still_applies: no
 status: Resolved
-resolved_by: "python/references/rpc-refs.md § Limits"
+resolved_by: "python/references/rpc-calls.md § Limits"
 ---
 
 # spawn is a reserved method name, and only rbt generate says so

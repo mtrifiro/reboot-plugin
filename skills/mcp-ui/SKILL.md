@@ -214,8 +214,6 @@ _Prove_: building to the accepted design:
 - `python/references/servicer-reader.md`: Mutating `self.state` in a reader is silently discarded; signature must match the API; reader-to-reader calls; subscription re-runs.
 - `python/references/servicer-transaction.md`.
 - `python/references/servicer-writer.md`: Writers mutate one actor: no writes to others, no external calls, schedule only on self; errors roll back.
-- `python/references/rpc-constructor-calls.md`.
-- `python/references/rpc-refs.md`.
 - `python/references/servicer-workflow.md`: only when you declared a `Workflow`.
 - `python/references/agent-pydantic-ai.md`: only when the backend calls an LLM.
 - `python/references/agent-tools.md`: only when an LLM agent needs tools that read or change Reboot state.

@@ -27,7 +27,7 @@ reboot_version: 1.4.1
 severity: red            # red | yellow | green | unrated
 target: plugin           # plugin | framework | cloud | bdd | primer | positive
 names:                   # skills / references the item names or implicates
-  - python/references/rpc-refs.md
+  - python/references/rpc-calls.md
 tags: [negative-space]   # see vocabulary below
 cluster: "4.1"           # proposal change or task this lands in (4.1–4.6, A–G, 8.4)
 duplicate_of: ""         # id of the canonical item for the same gap; omit when canonical. A duplicate carries its canonical's status
