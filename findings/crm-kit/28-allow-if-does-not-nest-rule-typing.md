@@ -6,14 +6,14 @@ reboot_version: 1.6.0
 severity: unrated
 target: plugin
 names:
-  - python/references/auth-allow-if.md
+  - python/references/auth-rules.md
   - python/references/auth-custom-predicates.md
 tags: [auth]
 cluster: "4.1"
 duplicate_of: reboot-crm-35
 still_applies: no
 status: Resolved
-resolved_by: "python/references/auth-allow-if.md § Never; python/references/auth-custom-predicates.md § Never"
+resolved_by: "python/references/auth-rules.md § Never; python/references/auth-custom-predicates.md § Never"
 ---
 
 # Never nest allow_if; type rule helpers as AuthorizerRule[Any, Any]

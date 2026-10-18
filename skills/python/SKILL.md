@@ -204,9 +204,7 @@ on every workflow replay (`agent-pydantic-ai.md`, read first).
 ### Authorization
 
 <!-- generated:start reading-list front-door=backend-only step=auth -->
-- `references/auth-allow-deny.md`: `allow()` to silence warnings, pass tests or mark internal methods makes them public; `deny()` blocks everyone; `return allow()`.
-- `references/auth-allow-if.md`.
-- `references/auth-built-in-predicates.md`: Token predicates alone deny servicer-to-servicer calls; `has_verified_token`, `is_app_internal`, `state_id_is_user_id` and compositions.
+- `references/auth-rules.md`.
 - `references/servicer-authorizer.md`.
 - `references/auth-custom-predicates.md`.
 - `references/auth-external-api-calls.md`: only when calling an external service's API as the user.
@@ -308,13 +306,11 @@ only what the task needs (the lists above say when). Full catalog:
 - `references/state-scalar-fields.md`: Use Zero-Value Defaults for Scalar State Fields
 
 **Auth**
-- `references/auth-allow-deny.md`: `allow()` and `deny()`, Narrow Uses, Not Defaults
-- `references/auth-allow-if.md`: Compose Predicates with `allow_if(all=...)` / `allow_if(any=...)`
-- `references/auth-built-in-predicates.md`: Built-In Authorizer Predicates
 - `references/auth-claims.md`: Identity Claims and `User.set_claims`
 - `references/auth-custom-predicates.md`: Write Custom Authorizer Predicates
 - `references/auth-external-api-calls.md`: Calling External-Service APIs on the User's Behalf
 - `references/auth-roles.md`: A Staff Roster with Roles
+- `references/auth-rules.md`: The Authorizer's Rules, `allow()`, `deny()`, `allow_if` and the Built-in Predicates
 
 **RPC**
 - `references/rpc-calls.md`: Call Actor Methods with Kwargs and a Context

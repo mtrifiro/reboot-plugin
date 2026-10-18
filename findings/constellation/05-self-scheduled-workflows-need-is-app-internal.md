@@ -6,13 +6,13 @@ reboot_version: 1.4.0
 severity: unrated
 target: positive
 names:
-  - python/references/auth-built-in-predicates.md
+  - python/references/auth-rules.md
 tags: [auth, pattern]
 cluster: "E"
 duplicate_of: cineloop-08
 still_applies: no
 status: Resolved
-resolved_by: "python/references/auth-built-in-predicates.md § Self-scheduled workflows need `is_app_internal`"
+resolved_by: "python/references/auth-rules.md § Self-scheduled workflows need `is_app_internal`"
 ---
 
 # Self-scheduled workflows need is_app_internal in the rule
@@ -25,4 +25,4 @@ resolved_by: "python/references/auth-built-in-predicates.md § Self-scheduled wo
 
 **Where in the skills.** Not recorded.
 
-**Checked at 1.6.0.** `python/references/auth-built-in-predicates.md` § Self-scheduled workflows need `is_app_internal` shows the WRONG owner-only rule and the RIGHT `any=[state_id_is_user_id, is_app_internal]`, calling it the canonical rule for user-owned actors with background work.
+**Checked at 1.6.0.** `python/references/auth-rules.md` § Self-scheduled workflows need `is_app_internal` shows the WRONG owner-only rule and the RIGHT `any=[state_id_is_user_id, is_app_internal]`, calling it the canonical rule for user-owned actors with background work.

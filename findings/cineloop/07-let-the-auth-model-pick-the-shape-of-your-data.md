@@ -6,7 +6,7 @@ reboot_version: 1.4.1
 severity: unrated
 target: positive
 names:
-  - python/references/auth-built-in-predicates.md
+  - python/references/auth-rules.md
   - python/references/servicer-authorizer.md
 tags: [pattern, auth]
 cluster: "E"

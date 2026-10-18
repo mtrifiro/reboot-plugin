@@ -134,7 +134,7 @@ Cloud provision the variable (`lifecycle-secrets.md`).
   `KeyManager.shred(scope=...)`.
 - Calling these methods from untrusted clients: no authorizer, so the
   app-internal default applies; call from your servicers or add an
-  authorizer (`auth-allow-if.md`).
+  authorizer (`auth-rules.md`).
 - Dropping the `Ciphertext` id: store `state_id`; nothing else finds
   the value.
 - Removing an old root key version before `status` shows
@@ -171,4 +171,4 @@ Cloud provision the variable (`lifecycle-secrets.md`).
 
 - [`crypto-root-keys.md`](crypto-root-keys.md), the root-key facility underneath
 - [`lifecycle-secrets.md`](lifecycle-secrets.md), how `REBOOT_CRYPTO_ROOT_KEYS` is provisioned
-- [`auth-allow-if.md`](auth-allow-if.md), exposing methods beyond app-internal
+- [`auth-rules.md`](auth-rules.md), exposing methods beyond app-internal

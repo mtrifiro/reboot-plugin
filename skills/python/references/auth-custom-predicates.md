@@ -16,9 +16,9 @@ docs: "https://docs.reboot.dev/users/authorization"
 
 ## When you are here
 
-Shipped predicates (`auth-built-in-predicates.md`) can't express the rule
+Shipped predicates (`auth-rules.md`) can't express the rule
 (ownership in state, team membership, a role), or one type's methods need
-different rules. Composition: `auth-allow-if.md`; when rules are required:
+different rules. Composition: `auth-rules.md`; when rules are required:
 `servicer-authorizer.md`.
 
 ## Do this
@@ -123,7 +123,7 @@ StateAlreadyConstructed UnknownService UnknownTask InvalidMethod`.
 - A custom `Authorizer` subclass, or splitting state across servicers,
   to get per-method rules: `<Type>.Authorizer` already does it.
 - `allow_if(any=[is_app_internal, allow_if(all=[a, b])])`: rules don't
-  nest (`auth-allow-if.md` § Never); write one predicate combining them.
+  nest (`auth-rules.md` § Never); write one predicate combining them.
 - Annotate `state` with `<Type>Authorizer.StateType` / `.RequestTypes`
 : they alias the **protobuf** types (`<name>_pb2.TaskList`), not the
   pydantic model received; they type-check (same fields) but name the
@@ -170,5 +170,4 @@ StateAlreadyConstructed UnknownService UnknownTask InvalidMethod`.
 ## See also
 
 - [`servicer-authorizer.md`](servicer-authorizer.md), per-method constructor, call paths
-- [`auth-allow-if.md`](auth-allow-if.md), evaluation order, aggregation
-- [`auth-built-in-predicates.md`](auth-built-in-predicates.md), the shipped predicates
+- [`auth-rules.md`](auth-rules.md), evaluation order, aggregation, the shipped predicates

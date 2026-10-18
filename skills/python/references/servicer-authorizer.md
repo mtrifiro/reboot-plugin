@@ -17,7 +17,7 @@ docs: "https://docs.reboot.dev/users/authorization"
 ## When you are here
 
 Writing `def authorizer(self)`; its rule is evaluated against
-`context.auth` before each call. Predicates: `auth-built-in-predicates.md`,
+`context.auth` before each call. Predicates: `auth-rules.md`,
 `auth-custom-predicates.md`; claims: `auth-claims.md`.
 
 ## Do this
@@ -98,7 +98,7 @@ class CounterServicer(Counter.Servicer):
 - Omitting `authorizer()` "until later": the test harness, `rbt serve`
   and Reboot Cloud deny every external call to it.
 - `allow()` as a "safe default": it makes the method public and
-  unauthenticated (`auth-allow-deny.md`).
+  unauthenticated (`auth-rules.md`).
 - Assume the caller's identity reaches an actor your servicer calls. A
   call from inside any servicer is app-internal with **no** bearer
   token; `context.auth` is `None` there (1.6.0 source: the generated
@@ -119,7 +119,7 @@ class CounterServicer(Counter.Servicer):
   (crm-kit, 1.6.0).
 - Read `PermissionDenied` from `allow_if(any=[has_verified_token,
   is_app_internal])` as "signed in but forbidden": anonymous callers
-  get it too (`auth-allow-if.md` § Never).
+  get it too (`auth-rules.md` § Never).
 
 ## Limits
 
@@ -149,6 +149,6 @@ class CounterServicer(Counter.Servicer):
 
 ## See also
 
-- [`auth-built-in-predicates.md`](auth-built-in-predicates.md), what each predicate checks
+- [`auth-rules.md`](auth-rules.md), what each predicate checks
 - [`auth-custom-predicates.md`](auth-custom-predicates.md), writing your own predicates
 - [`testing-harness.md`](testing-harness.md), app-internal and impersonated test contexts

@@ -110,7 +110,7 @@ here. -->
 | `Error while parsing option value for "method": Message type "rbt.v1alpha1.WorkflowMethodOptions" has no field named "constructor".` | `factory=True` on a `Workflow` (or `Reader`) | Move `factory=True` to a `Writer`/`Transaction` | `python/references/api-methods.md` |
 | Every reader fails with `Unavailable: ping timeout` for about 10 minutes after each restart; Envoy at several hundred % CPU | Envoy's LuaJIT on macOS arm64 (reboot-crm, 1.6.0) | Wait it out; restart less; report upstream | `run/references/stop-restart-reset.md` |
 | Every signed-in user is `PermissionDenied` on a fresh production deploy | No allowlist or starting admin named | Set `ALLOWED_EMAILS` / `ALLOWED_EMAIL_DOMAINS` (`rbt cloud secret set`); `main.py` should have refused to start | `python/references/auth-roles.md` |
-| ``Exactly one of `all` or `any` must be passed`` | Both or neither keyword given | Pass one of `all=` / `any=` | `python/references/auth-allow-if.md` |
+| ``Exactly one of `all` or `any` must be passed`` | Both or neither keyword given | Pass one of `all=` / `any=` | `python/references/auth-rules.md` |
 | `expected --type=VALUE, missing '=VALUE'` | `--type` (and the other flags) take only the `=` form | Write `--type=<full.Type.Name>` | `inspect/SKILL.md` |
 | `Expecting either a response or a status` | The one case a mutation promise rejects | Transport failure; handle in `try/finally` | `python/references/react-generated-client.md` |
 | `Failed to construct 'WebSocket'` | `#` in a subscribed actor id | Change the id scheme | `python/references/react-generated-client.md` |

@@ -7,7 +7,7 @@ severity: unrated
 target: plugin
 names:
   - python/references/lifecycle-initialize-hook.md
-  - python/references/auth-allow-if.md
+  - python/references/auth-rules.md
 tags: [seeding, auth, negative-space]
 cluster: "C"
 still_applies: yes

@@ -93,7 +93,7 @@ Cloud and `rbt serve` **deny** calls (`PermissionDenied`) while
 `rbt dev run` allows them with a 60-second warning, so the gap shows
 only on first deploy. See
 [`servicer-authorizer.md`](servicer-authorizer.md),
-[`auth-allow-if.md`](auth-allow-if.md).
+[`auth-rules.md`](auth-rules.md).
 
 ## Never
 

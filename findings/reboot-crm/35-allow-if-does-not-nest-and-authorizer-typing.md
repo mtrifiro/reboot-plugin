@@ -7,12 +7,12 @@ severity: yellow
 target: plugin
 names:
   - python/references/auth-custom-predicates.md
-  - python/references/auth-allow-if.md
+  - python/references/auth-rules.md
 tags: [contradiction, auth, negative-space]
 cluster: "4.1"
 still_applies: yes
 status: Resolved
-resolved_by: "python/references/auth-allow-if.md § Never; python/references/auth-custom-predicates.md § Never"
+resolved_by: "python/references/auth-rules.md § Never; python/references/auth-custom-predicates.md § Never"
 ---
 
 # allow_if does not nest, and the generated authorizer wants a differently-typed rule than the reference describes
@@ -23,6 +23,6 @@ resolved_by: "python/references/auth-allow-if.md § Never; python/references/aut
 
 **Repro.** Not recorded.
 
-**Where in the skills.** `python/references/auth-custom-predicates.md` (state annotation note ~line 77, helper example ~line 112 returning `AuthorizerRule[TaskListState, Any]`), `python/references/auth-allow-if.md`.
+**Where in the skills.** `python/references/auth-custom-predicates.md` (state annotation note ~line 77, helper example ~line 112 returning `AuthorizerRule[TaskListState, Any]`), `python/references/auth-rules.md`.
 
 **Checked at 1.6.0.** `auth-custom-predicates.md` line ~77 still says not to use `Authorizer.StateType`, and line ~112 still shows `AuthorizerRule[TaskListState, Any]`; no text says rules do not nest.

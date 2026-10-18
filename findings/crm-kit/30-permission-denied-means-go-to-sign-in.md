@@ -6,14 +6,14 @@ reboot_version: 1.6.0
 severity: unrated
 target: plugin
 names:
-  - python/references/auth-allow-if.md
+  - python/references/auth-rules.md
   - python/references/servicer-authorizer.md
 tags: [auth, frontend]
 cluster: "4.1"
 duplicate_of: reboot-crm-44
 still_applies: no
 status: Resolved
-resolved_by: "python/references/auth-allow-if.md § Never; python/references/servicer-authorizer.md § Never"
+resolved_by: "python/references/auth-rules.md § Never; python/references/servicer-authorizer.md § Never"
 ---
 
 # With is_app_internal in allow_if(any=[...]), anonymous callers get PermissionDenied; treat it as go to sign-in
@@ -26,4 +26,4 @@ resolved_by: "python/references/auth-allow-if.md § Never; python/references/ser
 
 **Where in the skills.** Not recorded.
 
-**Checked at 1.6.0.** `servicer-authorizer.md` § Never and `auth-allow-if.md` § Never say anonymous callers get `PermissionDenied` from that rule.
+**Checked at 1.6.0.** `servicer-authorizer.md` § Never and `auth-rules.md` § Never say anonymous callers get `PermissionDenied` from that rule.

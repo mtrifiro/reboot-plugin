@@ -345,27 +345,6 @@ section. Add or change a trap in its owning reference, not here. -->
 - `image: bytes = Field(tag=1, default=b"")`
 - Hand-roll `Ciphertext` for OAuth tokens
 
-**`auth-allow-deny.md`**
-- `return allow`
-- `allow()` on every servicer to silence the `rbt dev` missing-authorizer warning
-- `allow()` "for now, tighten before shipping"
-- `allow()` because "there's no auth yet"
-- `allow()` for "methods only called from inside the app"
-- `allow()` "to make the example work" in examples, tutorials, or scaffolding
-- `allow()` to get tests past `PermissionDenied`
-- Subclassing each servicer in tests to override `authorizer()` with `allow()`
-- `deny()` for "only other servicers may call this"
-
-**`auth-allow-if.md`**
-- `allow_if(all=[...], any=[...])`
-- `allow_if(any=[is_app_internal, allow_if(all=[a, b])])`
-- Read a `PermissionDenied` from `allow_if(any=[is_app_internal, has_verified_token])` as "signed in but forbidden". `is_app_internal` returns `PermissionDenied` to every external caller, so anonymous callers never get `Unauthenticated` and never learn to sign in. When it matters, use one predicate
-- An expensive predicate (one that reads another actor) before `has_verified_token` in `all=[...]`
-
-**`auth-built-in-predicates.md`**
-- `has_verified_token` or `state_id_is_user_id` alone on a servicer that other servicers call
-- Treat `has_verified_token` as "is a user of this app"
-
 **`auth-claims.md`**
 - `Development()` with no `claims=` while expecting identity
 - Override `set_claims(self, context, state, request)`
@@ -401,6 +380,23 @@ section. Add or change a trap in its owning reference, not here. -->
 - "The first to sign in is the admin" in production, or an allowlist that may be empty with a real provider configured
 - A predicate on the roster type calling a reader on the roster
 - Asking the roster on every method of every type
+
+**`auth-rules.md`**
+- `return allow`
+- `allow()` on every servicer to silence the `rbt dev` missing-authorizer warning
+- `allow()` "for now, tighten before shipping"
+- `allow()` because "there's no auth yet"
+- `allow()` for "methods only called from inside the app"
+- `allow()` "to make the example work" in examples, tutorials, or scaffolding
+- `allow()` to get tests past `PermissionDenied`
+- Subclassing each servicer in tests to override `authorizer()` with `allow()`
+- `deny()` for "only other servicers may call this"
+- `allow_if(all=[...], any=[...])`
+- `allow_if(any=[is_app_internal, allow_if(all=[a, b])])`
+- Read a `PermissionDenied` from `allow_if(any=[is_app_internal, has_verified_token])` as "signed in but forbidden". `is_app_internal` returns `PermissionDenied` to every external caller, so anonymous callers never get `Unauthenticated` and never learn to sign in. When it matters, use one predicate
+- An expensive predicate (one that reads another actor) before `has_verified_token` in `all=[...]`
+- `has_verified_token` or `state_id_is_user_id` alone on a servicer that other servicers call
+- Treat `has_verified_token` as "is a user of this app"
 
 **`rpc-calls.md`**
 - `await account.deposit(context, DepositRequest(amount=100))`

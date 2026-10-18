@@ -8,7 +8,7 @@ target: plugin
 names:
   - python/references/servicer-reader.md
   - python/references/servicer-authorizer.md
-  - python/references/auth-built-in-predicates.md
+  - python/references/auth-rules.md
 tags: [negative-space, auth]
 cluster: "4.1"
 still_applies: yes

@@ -239,9 +239,7 @@ _Prove_: building to the accepted design:
 servicer before the first test):
 
 <!-- generated:start reading-list front-door=mcp-ui step=auth -->
-- `python/references/auth-allow-deny.md`: `allow()` to silence warnings, pass tests or mark internal methods makes them public; `deny()` blocks everyone; `return allow()`.
-- `python/references/auth-allow-if.md`.
-- `python/references/auth-built-in-predicates.md`: Token predicates alone deny servicer-to-servicer calls; `has_verified_token`, `is_app_internal`, `state_id_is_user_id` and compositions.
+- `python/references/auth-rules.md`.
 - `python/references/servicer-authorizer.md`.
 - `python/references/auth-custom-predicates.md`.
 - `python/references/auth-external-api-calls.md`: only when calling an external service's API as the user.
