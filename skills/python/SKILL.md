@@ -124,12 +124,12 @@ _Design_: until the user accepts the domain model and feature files
 <!-- generated:start reading-list front-door=backend-only step=api -->
 - `references/api-methods.md`: The factory fixes the servicer's context type, and `mcp=` is required; `Reader`/`Writer`/`Transaction`/`Workflow`, `factory=True`, `errors=`, `description=`.
 - `references/api-pydantic.md`: A non-zero `Field` default is rejected at import; tags, zero defaults, `API(...)` wiring, Request/Response naming.
+- `references/api-errors.md`: An untyped exception surfaces as `Unknown`; declare error Models in `errors=[...]`, raise `<Method>Aborted(...)`; raising rolls back.
 - `references/state-actor-decomposition.md`: A Type with unrelated field clusters serializes writers and grows a God `User`; split it into separate Types.
 - `references/state-collections.md`: Never `list[Entity]` on parents; decide if each item is its own Type, then `list[Sub]`, ID list or `OrderedMap`.
+- `references/state-nested-models.md`: Never a state `Model` inside another; group related fields in nested non-state `Model`s, mutated in place.
 - `references/testing-features.md`: Built-in steps match their exact spelling; who calls, `creates` / `does`, saved values, `eventually`, aborts, `@wip`, custom steps.
 - `references/api-schema-evolution.md`: only when changing an API that is deployed or has persisted state.
-- `references/api-errors.md`: only when the API declares typed errors.
-- `references/state-nested-models.md`: only when a state type has groups of fields that belong together.
 - `references/state-scalar-fields.md`: only when a field holds a secret, token or PII, or you want a non-zero default.
 <!-- generated:end -->
 
@@ -153,6 +153,7 @@ _Prove_: building to the accepted design:
 - `references/rpc-calls.md`: Writers can't call writers or transactions, even their own; caller identity doesn't travel; writer cycles deadlock; pass kwargs.
 - `references/servicer-constructor.md`: Never set initial state in `__init__`; a second call aborts `StateAlreadyConstructed`; use `Transaction(factory=True)` if it constructs others.
 - `references/servicer-reader.md`: Mutating `self.state` in a reader is silently discarded; signature must match the API; reader-to-reader calls; subscription re-runs.
+- `references/servicer-transaction.md`: External calls inside fire on abort; oversized transactions stall; rollback spans every touched actor; schedule a workflow instead.
 - `references/servicer-writer.md`: Writers mutate one actor: no writes to others, no external calls, schedule only on self; errors roll back.
 - `references/rpc-constructor-calls.md`: Constructors aren't on `.ref(id)` and a second call aborts; call `<X>.<ctor>(context, id, ...)`; get-or-create.
 - `references/rpc-refs.md`: `self.state_id` raises, use `self.ref().state_id`; probing existence without `StateNotConstructed`; caller-supplied IDs; reserved method names.
@@ -162,7 +163,6 @@ _Prove_: building to the accepted design:
 - `references/crypto-root-keys.md`: only when building your own key-derivation feature.
 - `references/patterns-cross-actor-reads.md`: only when a reader composes data from other actors, or a page waits on a slow reader.
 - `references/scheduling-basic.md`: only when deferring work with `schedule()` or `spawn(when=…)`.
-- `references/servicer-transaction.md`: only when you declared a `Transaction`.
 - `references/stdlib-ciphertext.md`: only when storing secrets or PII encrypted at rest.
 - `references/stdlib-ordered-map.md`: only when the design uses an `OrderedMap`.
 - `references/stdlib-queue.md`: only when the design uses a work `Queue`.

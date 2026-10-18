@@ -151,10 +151,20 @@ _VISUAL = ("highly visual and interactive by default: the domain's shape as the 
            "view, work done on it, live updates (ui-design.md; build, The look)")
 _VISUAL_SIGNAL = ("the design-look evals stay green, and a first build's screenshots show "
                   "a drawn primary view with direct manipulation unless plain was asked")
+# 2026-10-18, a correction like _COUNTED: api-errors.md, servicer-transaction.md
+# and state-nested-models.md were listed as conditional, and every build read
+# them (tools/read-marks.py: 7 of 7 of this checkout's builds since
+# 2026-10-01). Their conditions hold for every app, so they are
+# unconditional now and the path counts them.
+_READ_ANYWAY = ("api-errors.md, servicer-transaction.md and state-nested-models.md, read by "
+                "every build though listed as conditional (tools/read-marks.py), counted at last")
+_READ_ANYWAY_SIGNAL = ("tools/read-marks.py keeps showing them read whole in every build; the "
+                       "design graders stay green")
 CEILINGS = {
     "mcp-ui": Ceiling(
-        44800, was=47400, since="2026-10-18",
-        closes="the templates README off the fixed path, 2026-10-18: its two rules (the scaffold's own files are never edited; vite.config.ts is copied exactly) and the copy command moved into build Step 2; the file table is read when a file's job is in question (tools/read-marks.py: 4 of 7 builds never opened it); before that: "
+        47100, was=44800, since="2026-10-18",
+        closes=f"{_READ_ANYWAY}; before that: "
+               "the templates README off the fixed path, 2026-10-18: its two rules (the scaffold's own files are never edited; vite.config.ts is copied exactly) and the copy command moved into build Step 2; the file table is read when a file's job is in question (tools/read-marks.py: 4 of 7 builds never opened it); before that: "
                "flywheel.md off the fixed path, 2026-10-18: the prototype card, the Tone, the ask and the decisions log moved into the build skill (Step 2.5, Step 7), which every build reads; the rest is read on a change (tools/read-marks.py: 4 of 7 builds never opened flywheel.md); before that: "
                "the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: "
                f"{_VISUAL}; {_NARRATE}; {_TEACH}; before that: {_SLICES}; {_COUNTED}, and "
@@ -163,20 +173,22 @@ CEILINGS = {
                f"(mcp-ui/SKILL.md); P4.25, P4.27, P4.32 (api-method-types.md); "
                f"P3.175 (api-state-shapes.md); {_WAVE_3_BUILD}; {_WAVE_3_REACT}; "
                f"{_WAVE_3_PYTHON}",
-        signal=f"{_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
+        signal=f"{_READ_ANYWAY_SIGNAL}; {_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
     "web-app": Ceiling(
-        42400, was=44900, since="2026-10-18",
-        closes="the templates README off the fixed path, 2026-10-18: its two rules (the scaffold's own files are never edited; vite.config.ts is copied exactly) and the copy command moved into build Step 2; the file table is read when a file's job is in question (tools/read-marks.py: 4 of 7 builds never opened it); before that: "
+        44700, was=42400, since="2026-10-18",
+        closes=f"{_READ_ANYWAY}; before that: "
+               "the templates README off the fixed path, 2026-10-18: its two rules (the scaffold's own files are never edited; vite.config.ts is copied exactly) and the copy command moved into build Step 2; the file table is read when a file's job is in question (tools/read-marks.py: 4 of 7 builds never opened it); before that: "
                "flywheel.md off the fixed path, 2026-10-18: the prototype card, the Tone, the ask and the decisions log moved into the build skill (Step 2.5, Step 7), which every build reads; the rest is read on a change (tools/read-marks.py: 4 of 7 builds never opened flywheel.md); before that: "
                "the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: "
                f"{_VISUAL}; {_NARRATE}; {_TEACH}; before that: {_SLICES}; {_COUNTED}; {_WAVE_3_BUILD}; "
                f"{_WAVE_3_REACT}; P3.94 (react-client.md); {_WAVE_3_PYTHON}",
-        signal=f"{_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
+        signal=f"{_READ_ANYWAY_SIGNAL}; {_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
     "backend-only": Ceiling(
-        25900, was=27000, since="2026-10-18",
-        closes="the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: " + _WAVE_3_PYTHON,
-        signal="no finding named here is reported again by a project built "
-               "after its words landed (findings/, sightings)"),
+        28200, was=25900, since="2026-10-18",
+        closes=f"{_READ_ANYWAY}; before that: "
+               "the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: " + _WAVE_3_PYTHON,
+        signal=f"{_READ_ANYWAY_SIGNAL}; no finding named here is reported again by a "
+               "project built after its words landed (findings/, sightings)"),
 }
 
 README_LABELS = {"mcp-ui": "MCP UI", "web-app": "Web App", "backend-only": "Backend only"}

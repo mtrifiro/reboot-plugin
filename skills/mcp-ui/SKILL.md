@@ -179,13 +179,13 @@ _Design_: until the user accepts the domain model and feature files
 - `references/api-method-types.md`: Every method needs `mcp=Tool()` or `mcp=None`; an entity's `UI()` goes on its Type, not `User`; `factory=True` `create`.
 - `python/references/api-methods.md`: The factory fixes the servicer's context type, and `mcp=` is required; `Reader`/`Writer`/`Transaction`/`Workflow`, `factory=True`, `errors=`, `description=`.
 - `python/references/api-pydantic.md`: A non-zero `Field` default is rejected at import; tags, zero defaults, `API(...)` wiring, Request/Response naming.
+- `python/references/api-errors.md`: An untyped exception surfaces as `Unknown`; declare error Models in `errors=[...]`, raise `<Method>Aborted(...)`; raising rolls back.
 - `references/api-state-shapes.md`: Never nest state Models; `list[Item]` only for bounded identity-less sub-records; a nested `Model` is `Optional`, hydrated in `create`.
 - `python/references/state-actor-decomposition.md`: A Type with unrelated field clusters serializes writers and grows a God `User`; split it into separate Types.
 - `python/references/state-collections.md`: Never `list[Entity]` on parents; decide if each item is its own Type, then `list[Sub]`, ID list or `OrderedMap`.
+- `python/references/state-nested-models.md`: Never a state `Model` inside another; group related fields in nested non-state `Model`s, mutated in place.
 - `python/references/testing-features.md`: Built-in steps match their exact spelling; who calls, `creates` / `does`, saved values, `eventually`, aborts, `@wip`, custom steps.
 - `python/references/api-schema-evolution.md`: only when changing an API that is deployed or has persisted state.
-- `python/references/api-errors.md`: only when the API declares typed errors.
-- `python/references/state-nested-models.md`: only when a state type has groups of fields that belong together.
 - `python/references/state-scalar-fields.md`: only when a field holds a secret, token or PII, or you want a non-zero default.
 <!-- generated:end -->
 
@@ -212,6 +212,7 @@ _Prove_: building to the accepted design:
 - `python/references/rpc-calls.md`: Writers can't call writers or transactions, even their own; caller identity doesn't travel; writer cycles deadlock; pass kwargs.
 - `python/references/servicer-constructor.md`: Never set initial state in `__init__`; a second call aborts `StateAlreadyConstructed`; use `Transaction(factory=True)` if it constructs others.
 - `python/references/servicer-reader.md`: Mutating `self.state` in a reader is silently discarded; signature must match the API; reader-to-reader calls; subscription re-runs.
+- `python/references/servicer-transaction.md`: External calls inside fire on abort; oversized transactions stall; rollback spans every touched actor; schedule a workflow instead.
 - `python/references/servicer-writer.md`: Writers mutate one actor: no writes to others, no external calls, schedule only on self; errors roll back.
 - `python/references/rpc-constructor-calls.md`: Constructors aren't on `.ref(id)` and a second call aborts; call `<X>.<ctor>(context, id, ...)`; get-or-create.
 - `python/references/rpc-refs.md`: `self.state_id` raises, use `self.ref().state_id`; probing existence without `StateNotConstructed`; caller-supplied IDs; reserved method names.
@@ -221,7 +222,6 @@ _Prove_: building to the accepted design:
 - `python/references/crypto-root-keys.md`: only when building your own key-derivation feature.
 - `python/references/patterns-cross-actor-reads.md`: only when a reader composes data from other actors, or a page waits on a slow reader.
 - `python/references/scheduling-basic.md`: only when deferring work with `schedule()` or `spawn(when=…)`.
-- `python/references/servicer-transaction.md`: only when you declared a `Transaction`.
 - `python/references/stdlib-ciphertext.md`: only when storing secrets or PII encrypted at rest.
 - `python/references/stdlib-ordered-map.md`: only when the design uses an `OrderedMap`.
 - `python/references/stdlib-queue.md`: only when the design uses a work `Queue`.
