@@ -13,8 +13,8 @@ names:
 tags: [pattern, index-gap]
 cluster: "E"
 still_applies: unknown
-status: Open
-resolved_by: ""
+status: Resolved
+resolved_by: "python/references/servicer-transaction.md § A Transaction May Call Other Transactions; python/references/auth-built-in-predicates.md § is_app_internal; python/references/servicer-writer.md (a writer may call readers on other actors); python/references/stdlib-ordered-map.md § insert (bulk entries)"
 ---
 
 # Things that worked and are worth documenting because the author could not find them
@@ -28,3 +28,5 @@ resolved_by: ""
 **Where in the skills.** The four references named above.
 
 **Checked at 1.6.0.** Bulk `entries` is in the `stdlib-ordered-map.md` method table (line ~45). Nested transactions and `app_internal` in nested calls were not found documented.
+
+**Resolved 2026-10-18.** Checked against Reboot main (`reboot/aio/contexts.py`): nested transactions are first-class (`transaction_ids` holds the path from the root, `retain_as_read_only` keeps a nested transaction's reads locked when its declared error is caught), and `app_internal` is "the caller's application is this application", so it holds in every nested call. (1) is now `servicer-transaction.md` § A Transaction May Call Other Transactions and (3) a sentence under `is_app_internal` in `auth-built-in-predicates.md`, both on the next stack (branch `next-findings`); (2) was already in `servicer-writer.md` twice and (4) in `stdlib-ordered-map.md`'s method table.
