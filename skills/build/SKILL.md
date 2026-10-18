@@ -456,11 +456,28 @@ suite runs. The review adds the dev loop, the dashboard and
 `rbt inspect`. A term the user asks about gets the reference's answer,
 in their words.
 
-**Once every method has its code, start the developer dashboard**
-([`dashboard` skill](../dashboard/SKILL.md)), before the built report:
-its Call Graph is then complete, empty if opened earlier. The built
-report says what it shows.
-If it fails, say so in a sentence and keep building.
+**Once every method has its code, start the developer dashboard**,
+before the built report: its Call Graph is then complete, empty if
+opened earlier. From the project root, in its own background shell,
+`uv run rbt dashboard`: it serves on the port `.rbtrc` names
+(`dashboard --port=`) and prints its URL at once, so wait for
+`curl -sf -o /dev/null --max-time 2 http://127.0.0.1:<port>/` to answer
+before naming it. If the port answers before the start, check whose it
+is (`pgrep -fl "rbt dashboard"`, then `lsof -a -d cwd -p <pid>`): this
+session's, use it; an earlier session's from this root, stop it
+(`kill -INT <pid>`), start fresh and run `uv run rbt generate` once so
+it draws the calls; another project's, start this one with
+`--port=<other>` and give `rbt dev run` the same `--dashboard-port`.
+Open it once, best-effort (`"$BROWSER" <url> || xdg-open <url> ||
+python3 -m webbrowser <url>`), never again on reloads or restarts, and
+leave it running all session. Say nothing in the chat:
+`reboot-now Starting the Reboot developer dashboard` for the band, and
+the built report names it and what it shows. If it fails (the Envoy
+check finds neither Docker nor an `envoy` executable), say so in a
+sentence and keep building; a wrong Call Graph, stale Models or a held
+port later: `dashboard/references/known-issues.md`. Outside a build, or
+for a project with no scaffold, the
+[`dashboard` skill](../dashboard/SKILL.md) does the whole of this.
 
 ### Step 1: API definition
 

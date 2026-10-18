@@ -1,6 +1,6 @@
 ---
 name: dashboard
-description: Start the Reboot developer dashboard (`rbt dashboard`) for a project and open it once in the browser. Use while building, once every method has its code, so the first page the developer sees has a complete Call Graph, and whenever the user asks for the dashboard; not for running an app (the run skill). `rbt dev run` only finds a dashboard already serving on `--dashboard-port` (default 9871), so start it here, before or after the app runs.
+description: Start the Reboot developer dashboard (`rbt dashboard`) for a project and open it once in the browser. Use whenever the user asks for the dashboard, or a project outside the build flow needs one (a build starts it from the build skill once every method has its code, so the first page the developer sees has a complete Call Graph); not for running an app (the run skill). `rbt dev run` only finds a dashboard already serving on `--dashboard-port` (default 9871), so start it here, before or after the app runs.
 argument-hint: [<project-directory>]
 allowed-tools: Bash, Read, Write, Glob, Grep, Edit
 ---
@@ -18,9 +18,10 @@ feature **files**, not a running app; before the API its Models page
 says only "Waiting for your API", and before the methods have code its
 Call Graph is empty.
 
-Come here when the [`build` skill](../build/SKILL.md) directs you
-(once every method has its code, before its built report) or the user
-asks for the dashboard.
+Come here when the user asks for the dashboard, or a project outside
+the build flow needs one; a build starts it itself, once every method
+has its code ([`build` skill](../build/SKILL.md), Step-by-Step Build
+Flow), with the same steps.
 
 > This skill only **starts the dashboard**; running the app is the
 > [run skill](../run/SKILL.md). `rbt dev run` doesn't start a

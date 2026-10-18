@@ -46,12 +46,13 @@ SKILLS = ROOT / "skills"
 FRONT_DOORS = ("mcp-ui", "web-app", "backend-only")
 
 # SKILL.md files every build of a front door reads in full, in order:
-# the router, the build spine, the dashboard it starts after the API,
-# the front door's delta, the feature workflow and run. Backend-only
-# work starts from the python skill.
+# the router, the build spine, the front door's delta, the feature
+# workflow and run. Backend-only work starts from the python skill. The
+# dashboard skill left the list on 2026-10-18: the build skill carries
+# the build-time procedure, and the skill is read when the user asks.
 SKILLS_READ = {
-    "mcp-ui": ["app", "build", "dashboard", "mcp-ui", "feature", "run"],
-    "web-app": ["app", "build", "dashboard", "web-app", "feature", "run"],
+    "mcp-ui": ["app", "build", "mcp-ui", "feature", "run"],
+    "web-app": ["app", "build", "web-app", "feature", "run"],
     "backend-only": ["python", "feature", "run"],
 }
 
@@ -162,8 +163,9 @@ _READ_ANYWAY_SIGNAL = ("tools/read-marks.py keeps showing them read whole in eve
                        "design graders stay green")
 CEILINGS = {
     "mcp-ui": Ceiling(
-        46800, was=47100, since="2026-10-18",
-        closes="reading-list entries for the files every build opens are the path alone (`list: path`, set from tools/read-marks.py), 2026-10-18; before that: "
+        46000, was=46800, since="2026-10-18",
+        closes="the dashboard skill off the fixed reads, 2026-10-18: the build-time procedure (start, probe, whose port, open once, say nothing, on failure carry on) is in the build skill; the skill is read when the user asks; before that: "
+               "reading-list entries for the files every build opens are the path alone (`list: path`, set from tools/read-marks.py), 2026-10-18; before that: "
                f"{_READ_ANYWAY}; before that: "
                "the templates README off the fixed path, 2026-10-18: its two rules (the scaffold's own files are never edited; vite.config.ts is copied exactly) and the copy command moved into build Step 2; the file table is read when a file's job is in question (tools/read-marks.py: 4 of 7 builds never opened it); before that: "
                "flywheel.md off the fixed path, 2026-10-18: the prototype card, the Tone, the ask and the decisions log moved into the build skill (Step 2.5, Step 7), which every build reads; the rest is read on a change (tools/read-marks.py: 4 of 7 builds never opened flywheel.md); before that: "
@@ -176,8 +178,9 @@ CEILINGS = {
                f"{_WAVE_3_PYTHON}",
         signal=f"{_READ_ANYWAY_SIGNAL}; {_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
     "web-app": Ceiling(
-        44400, was=44700, since="2026-10-18",
-        closes="reading-list entries for the files every build opens are the path alone (`list: path`, set from tools/read-marks.py), 2026-10-18; before that: "
+        43500, was=44400, since="2026-10-18",
+        closes="the dashboard skill off the fixed reads, 2026-10-18: the build-time procedure (start, probe, whose port, open once, say nothing, on failure carry on) is in the build skill; the skill is read when the user asks; before that: "
+               "reading-list entries for the files every build opens are the path alone (`list: path`, set from tools/read-marks.py), 2026-10-18; before that: "
                f"{_READ_ANYWAY}; before that: "
                "the templates README off the fixed path, 2026-10-18: its two rules (the scaffold's own files are never edited; vite.config.ts is copied exactly) and the copy command moved into build Step 2; the file table is read when a file's job is in question (tools/read-marks.py: 4 of 7 builds never opened it); before that: "
                "flywheel.md off the fixed path, 2026-10-18: the prototype card, the Tone, the ask and the decisions log moved into the build skill (Step 2.5, Step 7), which every build reads; the rest is read on a change (tools/read-marks.py: 4 of 7 builds never opened flywheel.md); before that: "
