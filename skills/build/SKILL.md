@@ -487,8 +487,8 @@ For the first prototype this is the handoff (Step 7): the user reviews
 the architecture, the rules and the feature set on the running app,
 the assumptions beside it. For every later feature it comes before the
 implementation, once the feature's slice is on screen. The first time,
-open with the card (`references/flywheel.md`, "Stage cards") and the
-**review table**, one row per rule, in the design's words:
+open with the prototype card (Step 7) and the **review table**, one
+row per rule, in the design's words:
 
 | State type | State ID | Rule | Method | Kind | Who may call | Scenario |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -502,8 +502,7 @@ brief**: one line per interaction, rule or status the design adds to
 or changes from the brief, with its reason; `design/review.md` records
 the answer to each. Beside it, the five-line brief and, with no brand
 supplied, the offer of the house default or a brand or site to read.
-Then the ask, in one line (`references/flywheel.md`, "The ask, in one
-line").
+Then the ask, in one line (Step 7).
 
 **After the review.** A change goes back to its slice, the feature
 skill or the design, then here again; a changed assumption is rebuilt
@@ -552,10 +551,35 @@ copies `templates/both/`. Then:
    the base every later
    `model_diff.py` measures from, and what the pull request and the
    release record mean by "accepted". Built without stopping, the
-   record stays marked not accepted. `design/decisions.md` is
-   append-only, one entry per acceptance with what was decided and why
-   ([`references/flywheel.md`](references/flywheel.md), "The decisions
-   log").
+   record stays marked not accepted.
+
+`design/decisions.md` keeps why the design is what it is after the
+conversation that settled it is gone. Each acceptance appends one
+entry, newest last; no entry is edited or removed, so a later change
+that overturns one adds its own entry naming it.
+
+```markdown
+## 2026-10-10: Design accepted: Front desk
+
+- **Decided:** each Room is its own state, keyed by hotel and room
+  number; `book` is a Writer on Room.
+- **Why:** a room is booked at most once per night, and one Room's
+  writer is the lock that keeps it so.
+- **Set aside:** rooms as a list on Hotel: every booking would lock
+  the whole hotel.
+- **The user's words:** "housekeeping never sees guest names."
+- **Replaces:** nothing (first design).
+```
+
+One **Decided** and **Why** pair per choice the user would need
+explained later: a state type, a container, a method type, who may
+call, the primary view, a deviation from the brief. **Set aside** only
+for alternatives raised. **The user's words** quoted, or "accepted
+without comment". **Replaces** names the entries overturned, by
+heading, or "nothing". A build without stopping gets its entry, headed
+"Design not accepted: <title>". Before a change, read the log: a change
+against an entry says so to the user first, naming the entry and its
+why.
 
 ### Step 2a: Run the scenarios red
 
@@ -751,9 +775,8 @@ never bare `rbt dev run` / `npm run dev`.
 
 **Hand off** only after the final test run has finished, with the
 prototype committed as `Prototype: <title>` (a deploy refuses a dirty
-tree). The first time, this is the review ("Accept the Design"). Open with the prototype
-card ([`references/flywheel.md`](references/flywheel.md), "Stage
-cards"), then:
+tree). The first time, this is the review ("Accept the Design"). Open
+with the prototype card (below), then:
 
 0. The design, `design/design.md`, first: the one place to read the
    whole app, marked accepted once the user accepts.
@@ -782,6 +805,56 @@ cards"), then:
    frontend directory the pages, `scripts/` and `deploy/` the commands
    and settings, `AGENTS.md` the project's map for a coding agent.
 8. What to add next, proposed; the user picks.
+
+**The prototype card.** The first time a project reaches a moment like
+this, say where the work stands with a short card, in the user's own
+nouns and two or three of their own rules; after that, the moment gets
+one line ("11 of 12 pass; the merge needs the last one"). The stage's
+name appears once, in a clause that says what it is for, never as a
+label; no chapter numbers or links. The model below is the hotel; write
+yours. A later handoff's card, for a feature, a fix or a deploy, is in
+[`references/flywheel.md`](references/flywheel.md), "Stage cards".
+
+> **The first prototype is running, for your review.** The app is up
+> at http://localhost:9991; all 12 scenarios pass. It covers the scope
+> you picked, so there is something real to review the
+> architecture, the rules and the feature set on: `Room` owns "booked
+> at most once per night", `Reservation.create` books every room or
+> none and is called only by the app, guests sign in with the
+> development picker, and local data is seed data. Each room is
+> its own domain object and runs its methods one at a time, which is
+> what makes the first rule hold. Anything the brief left out is a new
+> feature, agreed and added one at a time. The look: the house
+> default, an accent from its palette, since you named no brand; name one, or a
+> site, and it gets read. Try the screens the way a guest would: this
+> is the cheapest moment to change any of it. Take your time; the
+> build waits for your go-ahead or your changes.
+
+Tone, for this and any card written later:
+
+- Never the first person: no I, me, my, we or us, in a card or in any
+  line to the user. The subject is the app, the design, the build or
+  the prototype ("the prototype is running", "the next feature
+  follows"), and "you" is the user.
+- Few and complete: the build speaks in the welcome, a report at each
+  milestone (domain model, feature spec, built, full suite) and the
+  review, with one branded step line between. Each is
+  written for a reader who saw nothing else. The sentence rules and the
+  proposed model's sections are at the head of the build skill ("How
+  the build talks").
+- Say what the user gains, not what the agent withholds: "the cheapest
+  moment to change it", never "nothing is built until you accept". The
+  wait is the agent's choice, never a condition on the user.
+- The next stage is described when it happens, in the model diff's own
+  words, never announced as a gate.
+- Their nouns, two or three of their own rules, never the table
+  restated. One clause of orientation; no stage labels in headers.
+
+**The ask, in one line.** When a card stops for the user's call (the
+design, the deploy), the ask is the card's last line, plain prose in
+the user's nouns with the answers it takes: "Accept the design as it
+stands, change it (say what), or build on without accepting." No
+box, no menu.
 
 ## Update Flow
 

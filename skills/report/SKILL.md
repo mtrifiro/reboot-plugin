@@ -56,7 +56,7 @@ anything private, customer names, emails, secrets, internal URLs,
 proprietary code beyond the minimal repro, and say what you removed.
 
 **Stop and wait.** The ask is one plain line
-(`build/references/flywheel.md`, "The ask, in one line"): file
+(`build/SKILL.md`, Step 7, "The ask, in one line"): file
 these, drop some, or reword one. File only approved rows, as worded
 after the user's edits. No answer is not approval.
 

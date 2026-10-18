@@ -7,7 +7,7 @@ summary: "Design → Prove → Observe: which skill does what, the decisions, an
 step: any
 applies: [mcp-ui, web-app, backend-only]
 always: false
-when: "a change might alter the design, or the user asks where the work stands"
+when: "a change to an app after its first build, a change that might alter the design, or the user asks where the work stands"
 verified: 1.6.0
 docs: ""
 ---
@@ -104,33 +104,9 @@ list of files touched.
 
 ### The decisions log
 
-`design/decisions.md` keeps why the design is what it is after the
-conversation that settled it is gone. Each acceptance appends one
-entry, newest last; no entry is edited or removed, so a later change
-that overturns one adds its own entry naming it.
-
-```markdown
-## 2026-10-10: Design accepted: Front desk
-
-- **Decided:** each Room is its own state, keyed by hotel and room
-  number; `book` is a Writer on Room.
-- **Why:** a room is booked at most once per night, and one Room's
-  writer is the lock that keeps it so.
-- **Set aside:** rooms as a list on Hotel: every booking would lock
-  the whole hotel.
-- **The user's words:** "housekeeping never sees guest names."
-- **Replaces:** nothing (first design).
-```
-
-One **Decided** and **Why** pair per choice the user would need
-explained later: a state type, a container, a method type, who may
-call, the primary view, a deviation from the brief. **Set aside** only
-for alternatives raised. **The user's words** quoted, or "accepted
-without comment". **Replaces** names the entries overturned, by
-heading, or "nothing". A build without stopping gets its entry, headed
-"Design not accepted: <title>". Before a change, read the log: a change
-against an entry says so to the user first, naming the entry and its
-why.
+`design/decisions.md`, one entry appended per acceptance and never
+rewritten: its rules and the entry's shape are in the build skill, Step
+2, item 5, where the first entry is written.
 
 ### Stage cards
 
@@ -139,22 +115,8 @@ work stands with a short card, in the user's own nouns and two or three
 of their own rules; after that, the moment gets one line ("11 of 12
 pass; the merge needs the last one"). The stage's name appears once, in
 a clause that says what it is for, never as a label; no chapter numbers
-or links. The models below are the hotel; write yours.
-
-> **The first prototype is running, for your review.** The app is up
-> at http://localhost:9991; all 12 scenarios pass. It covers the scope
-> you picked, so there is something real to review the
-> architecture, the rules and the feature set on: `Room` owns "booked
-> at most once per night", `Reservation.create` books every room or
-> none and is called only by the app, guests sign in with the
-> development picker, and local data is seed data. Each room is
-> its own domain object and runs its methods one at a time, which is
-> what makes the first rule hold. Anything the brief left out is a new
-> feature, agreed and added one at a time. The look: the house
-> default, an accent from its palette, since you named no brand; name one, or a
-> site, and it gets read. Try the screens the way a guest would: this
-> is the cheapest moment to change any of it. Take your time; the
-> build waits for your go-ahead or your changes.
+or links. The prototype's card, and the Tone every card follows, are in
+the build skill, Step 7; the models below are the hotel; write yours.
 
 > **The feature is built and tested.** The full suite ran at this
 > commit: 11 of 12 scenarios pass; the one that doesn't is "A guest
@@ -171,38 +133,16 @@ or links. The models below are the hotel; write yours.
 > `rbt inspect` reads the stored state behind it, and the fix starts
 > from a scenario that reproduces it.
 
-The first card is the prototype's review; a later handoff follows what
-was built: a feature (above), or a fix
+The first card is the prototype's review (build skill, Step 7); a later
+handoff follows what was built: a feature (above), or a fix
 ("The fix is in", with the reproducing scenario now passing). The pull
 request sentence appears only when the work is on a branch. First time
 or not: no `design/` before the first checkpoint, no ledger before the
 first deploy.
 
-Tone, for these and any card written later:
+Tone, for these and any card written later: the build skill, Step 7.
 
-- Never the first person: no I, me, my, we or us, in a card or in any
-  line to the user. The subject is the app, the design, the build or
-  the prototype ("the prototype is running", "the next feature
-  follows"), and "you" is the user.
-- Few and complete: the build speaks in the welcome, a report at each
-  milestone (domain model, feature spec, built, full suite) and the
-  review, with one branded step line between. Each is
-  written for a reader who saw nothing else. The sentence rules and the
-  proposed model's sections are at the head of the build skill ("How
-  the build talks").
-- Say what the user gains, not what the agent withholds: "the cheapest
-  moment to change it", never "nothing is built until you accept". The
-  wait is the agent's choice, never a condition on the user.
-- The next stage is described when it happens, in the model diff's own
-  words, never announced as a gate.
-- Their nouns, two or three of their own rules, never the table
-  restated. One clause of orientation; no stage labels in headers.
-
-**The ask, in one line.** When a card stops for the user's call (the
-design, the deploy), the ask is the card's last line, plain prose in
-the user's nouns with the answers it takes: "Accept the design as it
-stands, change it (say what), or build on without accepting." No
-box, no menu.
+**The ask, in one line**: the build skill, Step 7.
 
 ## Never
 

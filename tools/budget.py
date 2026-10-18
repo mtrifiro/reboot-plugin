@@ -56,12 +56,15 @@ SKILLS_READ = {
 }
 
 # Files outside the reading lists that the build SKILL.md tells every
-# build to read in full: the flywheel reference ("Accept the Design",
-# the decisions log, the stage cards) and the templates' README (Step 2).
-# Counted with the SKILL.md files.
+# build to read in full: the templates' README (Step 2). Counted with
+# the SKILL.md files. flywheel.md left this list on 2026-10-18: the
+# parts a first build needs (the prototype card, the Tone, the ask, the
+# decisions log) moved into the build skill, and the rest is read on a
+# change, as its frontmatter says (tools/read-marks.py showed 4 of 7
+# builds never opened it).
 FIXED_READS = {
-    "mcp-ui": ["build/references/flywheel.md", "build/templates/README.md"],
-    "web-app": ["build/references/flywheel.md", "build/templates/README.md"],
+    "mcp-ui": ["build/templates/README.md"],
+    "web-app": ["build/templates/README.md"],
     "backend-only": [],
 }
 
@@ -149,8 +152,9 @@ _VISUAL_SIGNAL = ("the design-look evals stay green, and a first build's screens
                   "a drawn primary view with direct manipulation unless plain was asked")
 CEILINGS = {
     "mcp-ui": Ceiling(
-        48800, was=49200, since="2026-10-18",
-        closes="the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: "
+        47400, was=48800, since="2026-10-18",
+        closes="flywheel.md off the fixed path, 2026-10-18: the prototype card, the Tone, the ask and the decisions log moved into the build skill (Step 2.5, Step 7), which every build reads; the rest is read on a change (tools/read-marks.py: 4 of 7 builds never opened flywheel.md); before that: "
+               "the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: "
                f"{_VISUAL}; {_NARRATE}; {_TEACH}; before that: {_SLICES}; {_COUNTED}, and "
                f"web-app/references/ui-design.md, which mcp-ui/SKILL.md names as "
                f"the principles every front door follows; P1.23, P4.26 "
@@ -159,8 +163,9 @@ CEILINGS = {
                f"{_WAVE_3_PYTHON}",
         signal=f"{_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
     "web-app": Ceiling(
-        46400, was=46700, since="2026-10-18",
-        closes="the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: "
+        44900, was=46400, since="2026-10-18",
+        closes="flywheel.md off the fixed path, 2026-10-18: the prototype card, the Tone, the ask and the decisions log moved into the build skill (Step 2.5, Step 7), which every build reads; the rest is read on a change (tools/read-marks.py: 4 of 7 builds never opened flywheel.md); before that: "
+               "the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: "
                f"{_VISUAL}; {_NARRATE}; {_TEACH}; before that: {_SLICES}; {_COUNTED}; {_WAVE_3_BUILD}; "
                f"{_WAVE_3_REACT}; P3.94 (react-client.md); {_WAVE_3_PYTHON}",
         signal=f"{_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
