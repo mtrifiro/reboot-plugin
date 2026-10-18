@@ -14,7 +14,7 @@ tags: [pattern, index-gap]
 cluster: "E"
 still_applies: unknown
 status: Resolved
-resolved_by: "python/references/servicer-transaction.md § A Transaction May Call Other Transactions; python/references/auth-rules.md § is_app_internal; python/references/servicer-writer.md (a writer may call readers on other actors); python/references/stdlib-ordered-map.md § insert (bulk entries)"
+resolved_by: "python/references/servicer-transaction.md § Do this; python/references/auth-rules.md § Compose predicates with `allow_if(all=...)` / `allow_if(any=...)`; python/references/servicer-writer.md § Do this; python/references/stdlib-ordered-map.md § Methods"
 ---
 
 # Things that worked and are worth documenting because the author could not find them
@@ -29,4 +29,4 @@ resolved_by: "python/references/servicer-transaction.md § A Transaction May Cal
 
 **Checked at 1.6.0.** Bulk `entries` is in the `stdlib-ordered-map.md` method table (line ~45). Nested transactions and `app_internal` in nested calls were not found documented.
 
-**Resolved 2026-10-18.** Checked against Reboot main (`reboot/aio/contexts.py`): nested transactions are first-class (`transaction_ids` holds the path from the root, `retain_as_read_only` keeps a nested transaction's reads locked when its declared error is caught), and `app_internal` is "the caller's application is this application", so it holds in every nested call. (1) is now `servicer-transaction.md` § A Transaction May Call Other Transactions and (3) a sentence under `is_app_internal` in `auth-built-in-predicates.md`, both on the next stack (branch `next-findings`); (2) was already in `servicer-writer.md` twice and (4) in `stdlib-ordered-map.md`'s method table.
+**Resolved 2026-10-18.** Checked against Reboot main (`reboot/aio/contexts.py`): nested transactions are first-class (`transaction_ids` holds the path from the root, `retain_as_read_only` keeps a nested transaction's reads locked when its declared error is caught), and `app_internal` is "the caller's application is this application", so it holds in every nested call. In this repo: (1) is `servicer-transaction.md` § Do this, whose bullets say a transaction calls other transactions nested and, since 2026-10-18, what a caught nested error does; (3) is `auth-rules.md`'s paragraph on `context.app_internal` in nested calls; (2) is in `servicer-writer.md` § Do this; (4) is in `stdlib-ordered-map.md`'s method table. On the next stack the same is `servicer-transaction.md` § A Transaction May Call Other Transactions and a sentence in `auth-built-in-predicates.md` (branch `next-findings`).

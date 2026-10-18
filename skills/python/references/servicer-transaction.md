@@ -67,6 +67,10 @@ class BankServicer(Bank.Servicer):
   (nested) on other actors; `asyncio.gather` parallelizes independent
   round trips; `Service.forall(ids)` fans one method out
   (`rpc-forall.md`).
+- A nested transaction commits with the root or not at all. Catching
+  its declared error rolls back only its changes; the root goes on and
+  its reads stay locked until the root commits. Uncaught, it aborts
+  the root.
 
 ### External calls: schedule a workflow
 
