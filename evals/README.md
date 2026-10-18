@@ -52,7 +52,8 @@ survives only on `design-skip-gate`, the bypass): `route-both`,
 `mcp-ready` and the design cases are where the plugin's effect shows
 (no plugin: 0 to 3 of 3 on `mcp-ready` across runs, so it is noisy; near
 zero on the design cases). With the graders corrected on 2026-10-18, `design-accept-gate` scored 0.90
-with the plugin (0.90 in each of three runs) and 0.17 without; before the
+with the plugin (0.90 in each of three runs) and 0.17 without, and
+`design-accept-gate-unnamed` 0.83 with and 0.00 without; before the
 corrections the plugin arm had read 0.51 to 0.59 against the same skills,
 which is what the corrections were for. `voice` still fails most votes with
 the plugin; the one first-person phrase the evidence shows was the feature
