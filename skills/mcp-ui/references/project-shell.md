@@ -57,7 +57,7 @@ Copy the template; do not retype these files
   application name). The auto-constructed `User` covers per-user
   setup and `User`'s transactions create application instances;
   `initialize` seeds the dev demo data
-  ([`lifecycle-seeding.md`](../../python/references/lifecycle-seeding.md)).
+  ([`lifecycle-initialize-hook.md`](../../python/references/lifecycle-initialize-hook.md)).
 
 ### Example prompts
 

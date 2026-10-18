@@ -12,7 +12,7 @@ tags: [seeding, auth, version-drift]
 cluster: "C"
 still_applies: unknown
 status: Resolved
-resolved_by: "python/references/lifecycle-seeding.md § Limits"
+resolved_by: "python/references/lifecycle-initialize-hook.md § Limits"
 ---
 
 # No blessed path for seeding User-type actors

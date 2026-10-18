@@ -12,7 +12,7 @@ tags: [cost]
 cluster: "D"
 still_applies: yes
 status: Resolved
-resolved_by: "python/references/patterns-load-and-benchmarking.md § Scales as; python/references/lifecycle-seeding.md § Scales as"
+resolved_by: "python/references/patterns-load-and-benchmarking.md § Scales as; python/references/lifecycle-initialize-hook.md § Scales as"
 ---
 
 # Effect validation doubles dev-mode mutation latency, silently

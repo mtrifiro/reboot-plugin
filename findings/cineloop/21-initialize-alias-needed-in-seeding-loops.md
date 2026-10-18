@@ -11,7 +11,7 @@ tags: [seeding, error-text]
 cluster: "C"
 still_applies: unknown
 status: Resolved
-resolved_by: "python/references/lifecycle-seeding.md § Never"
+resolved_by: "python/references/lifecycle-initialize-hook.md § Never"
 ---
 
 # lifecycle-initialize-hook.md: say when aliases are needed before it bites (seeding loops)

@@ -148,8 +148,7 @@ _Prove_: building to the accepted design:
 ### Implementing a Servicer
 
 <!-- generated:start reading-list front-door=backend-only step=servicer -->
-- `references/lifecycle-initialize-hook.md`: Each `initialize` call runs once per app lifetime, not per boot; migrations need new aliases; failures retry forever.
-- `references/lifecycle-seeding.md`.
+- `references/lifecycle-initialize-hook.md`: `initialize` runs each call once ever; migrations need new aliases; failures retry forever; seed sequentially in aliased batches.
 - `references/rpc-calls.md`.
 - `references/servicer-constructor.md`.
 - `references/servicer-reader.md`: Mutating `self.state` in a reader is silently discarded; signature must match the API; reader-to-reader calls; subscription re-runs.
@@ -254,12 +253,11 @@ only what the task needs (the lists above say when). Full catalog:
 - `references/lifecycle-backup-restore.md`: Back Up and Restore, `rbt export`, Expunge, `rbt import`
 - `references/lifecycle-dev-loop.md`: Debug the Dev and Test Loop
 - `references/lifecycle-dockerfile.md`: Write a Reboot Cloud Dockerfile
-- `references/lifecycle-initialize-hook.md`: Use `initialize` for First-Run Setup
+- `references/lifecycle-initialize-hook.md`: Use `initialize` for First-Run Setup and Seeding
 - `references/lifecycle-project-setup.md`: Set Up a Reboot Python Project
 - `references/lifecycle-rbtrc.md`: Configure `.rbtrc` Correctly
 - `references/lifecycle-reboot-cloud.md`: Deploy on Reboot Cloud
 - `references/lifecycle-secrets.md`: Set Secrets, Env Vars in Dev, `rbt cloud secret set` in Cloud
-- `references/lifecycle-seeding.md`: Seed Data in Batches, Sequentially, with Aliases
 
 **API**
 - `references/api-errors.md`: Define and Raise Typed Errors

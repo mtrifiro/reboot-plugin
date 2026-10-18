@@ -160,8 +160,7 @@ _Prove_: building to the accepted design:
 **How Reboot runs each method:**
 
 <!-- generated:start reading-list front-door=web-app step=servicer -->
-- `python/references/lifecycle-initialize-hook.md`: Each `initialize` call runs once per app lifetime, not per boot; migrations need new aliases; failures retry forever.
-- `python/references/lifecycle-seeding.md`.
+- `python/references/lifecycle-initialize-hook.md`: `initialize` runs each call once ever; migrations need new aliases; failures retry forever; seed sequentially in aliased batches.
 - `python/references/rpc-calls.md`.
 - `python/references/servicer-constructor.md`.
 - `python/references/servicer-reader.md`: Mutating `self.state` in a reader is silently discarded; signature must match the API; reader-to-reader calls; subscription re-runs.

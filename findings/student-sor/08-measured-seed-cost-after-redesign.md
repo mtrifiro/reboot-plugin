@@ -11,7 +11,7 @@ tags: [cost, seeding, pattern]
 cluster: "D"
 still_applies: unknown
 status: Resolved
-resolved_by: "python/references/lifecycle-seeding.md § Scales as"
+resolved_by: "python/references/lifecycle-initialize-hook.md § Scales as"
 ---
 
 # Measured seed cost after the redesign

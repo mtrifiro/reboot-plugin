@@ -83,7 +83,7 @@ await self.rbt.up(
 **Construct what `initialize` constructs.** Every singleton it creates
 (chain, ledger, settings actor) must exist in the test: pass the
 production `initialize=`, or call the same parameterized seed with less
-data ([`lifecycle-seeding.md`](lifecycle-seeding.md)).
+data ([`lifecycle-initialize-hook.md`](lifecycle-initialize-hook.md)).
 
 **Seed and call internal methods with an app-internal context**:
 `self.rbt.create_external_context(name="internal", app_internal=True)`.
@@ -233,7 +233,7 @@ or one transaction covering every actor involved.
 
 - Each test boots and tears down a runtime: about 2 s with nothing
   seeded; a full production seed can add about 30 s. Size the fixture
-  to the assertion ([`lifecycle-seeding.md`](lifecycle-seeding.md)).
+  to the assertion ([`lifecycle-initialize-hook.md`](lifecycle-initialize-hook.md)).
 - Benchmark in the harness, before and after in one process, effect
   validation disabled; check machine load and distrust a single sample
   (theater-chain, 1.4.1).
@@ -255,5 +255,5 @@ or one transaction covering every actor involved.
 ## See also
 
 - [`testing-features.md`](testing-features.md): where behavior is specified
-- [`lifecycle-seeding.md`](lifecycle-seeding.md): test-sized parameterized seeds
+- [`lifecycle-initialize-hook.md`](lifecycle-initialize-hook.md): test-sized parameterized seeds
 - [`lifecycle-dev-loop.md`](lifecycle-dev-loop.md): debugging hangs and silent runs

@@ -38,7 +38,7 @@ References (in the `python` skill), each at the step that needs it:
   recordings.
 - `../python/references/testing-project-setup.md`: the files a suite
   needs (`reboot[dev]`, `pytest.ini`, `.gitignore`).
-- `../python/references/lifecycle-seeding.md`, only when fixtures load
+- `../python/references/lifecycle-initialize-hook.md`, only when fixtures load
   seed data; `../python/references/lifecycle-dev-loop.md`, when a run
   goes quiet or passes alone and fails in the suite.
 
@@ -103,7 +103,7 @@ Feature: Customers can transfer money between accounts
   no suite yet: `testing-project-setup.md`.
 - Scenarios needing data seed the minimum each needs, per test, through
   an app-internal context, with the function production's `initialize`
-  calls ([`lifecycle-seeding.md`](../python/references/lifecycle-seeding.md)).
+  calls ([`lifecycle-initialize-hook.md`](../python/references/lifecycle-initialize-hook.md)).
 - With the dashboard running, the feature appears on its Features page
   at once as work in progress; tell the user.
 - A ticket is named in the feature's description (`Ticket: ABC-123`)

@@ -126,4 +126,4 @@ transaction, a failed workflow attempt. Find the quiet failure:
 
 - [`../../run/SKILL.md`](../../run/SKILL.md): stop, restart, expunge
 - [`testing-harness.md`](testing-harness.md): harness hangs and errors
-- [`lifecycle-seeding.md`](lifecycle-seeding.md): slow seeds and effect validation
+- [`lifecycle-initialize-hook.md`](lifecycle-initialize-hook.md): slow seeds and effect validation

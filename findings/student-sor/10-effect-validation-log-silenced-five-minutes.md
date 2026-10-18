@@ -10,7 +10,7 @@ tags: [operations, seeding]
 cluster: "8.4"
 still_applies: unknown
 status: Resolved
-resolved_by: "python/references/lifecycle-seeding.md § Limits"
+resolved_by: "python/references/lifecycle-initialize-hook.md § Limits"
 ---
 
 # Effect-validation log lines are silenced for five minutes, hiding progress
@@ -25,4 +25,4 @@ resolved_by: "python/references/lifecycle-seeding.md § Limits"
 
 **Checked at 1.6.0.** No skill mentions this log line (grep for `5 minutes` found nothing relevant).
 
-**Resolution (2026-10-10).** `lifecycle-seeding.md` § Limits: a long seed goes quiet because the `Re-running` line is silenced for five minutes; measure progress from state.
+**Resolution (2026-10-10).** `lifecycle-initialize-hook.md` § Limits: a long seed goes quiet because the `Re-running` line is silenced for five minutes; measure progress from state.

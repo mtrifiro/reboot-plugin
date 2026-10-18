@@ -6,13 +6,13 @@ reboot_version: 1.4.1
 severity: unrated
 target: positive
 names:
-  - python/references/lifecycle-seeding.md
+  - python/references/lifecycle-initialize-hook.md
 tags: [seeding, cost]
 cluster: ""
 duplicate_of: showtime-19
 still_applies: no
 status: Resolved
-resolved_by: "python/references/lifecycle-seeding.md § Scales as"
+resolved_by: "python/references/lifecycle-initialize-hook.md § Scales as"
 ---
 
 # Effect validation re-runs every writer at seed; with inline seats the 48-showing seed still takes about 10 s

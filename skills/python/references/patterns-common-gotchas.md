@@ -71,6 +71,15 @@ section. Add or change a trap in its owning reference, not here. -->
 - A bare `.spawn()` from `initialize`
 - Person-level rules on seeded actions
 - Raising out of `initialize` expecting the error to surface
+- Concurrent seeding transactions
+- A shared actor called in a loop without a per-iteration alias
+- Aliases from values that change between runs
+- One transaction per record
+- Hundreds of creates and one shared `OrderedMap` in one transaction
+- A big `list[Entity]` inline on an actor the seed keeps writing
+- The full production seed in every test
+- Seeding through a user context in a test
+- Debugging dev state that lived through incompatible designs
 
 **`lifecycle-project-setup.md`**
 - `__init__.py` anywhere
@@ -100,17 +109,6 @@ section. Add or change a trap in its owning reference, not here. -->
 - Relying on a bare `.env` being auto-loaded
 - `rbt cloud up` after `rbt cloud secret set`
 - A `REBOOT_*` or `RBT_*` name
-
-**`lifecycle-seeding.md`**
-- Concurrent seeding transactions
-- A shared actor called in a loop without a per-iteration alias
-- Aliases from values that change between runs
-- One transaction per record
-- Hundreds of creates and one shared `OrderedMap` in one transaction
-- A big `list[Entity]` inline on an actor the seed keeps writing
-- The full production seed in every test
-- Seeding through a user context in a test
-- Debugging dev state that lived through incompatible designs
 
 **`api-errors.md`**
 - `raise ValueError("not enough funds")` (or any non-`Aborted` exception) for a business failure

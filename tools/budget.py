@@ -163,8 +163,9 @@ _READ_ANYWAY_SIGNAL = ("tools/read-marks.py keeps showing them read whole in eve
                        "design graders stay green")
 CEILINGS = {
     "mcp-ui": Ceiling(
-        45600, was=45800, since="2026-10-18",
-        closes="rpc-constructor-calls.md and rpc-refs.md merged into rpc-calls.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
+        45500, was=45600, since="2026-10-18",
+        closes="lifecycle-seeding.md merged into lifecycle-initialize-hook.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
+               "rpc-constructor-calls.md and rpc-refs.md merged into rpc-calls.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "auth-allow-deny.md, auth-allow-if.md and auth-built-in-predicates.md merged into auth-rules.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "the dashboard skill off the fixed reads, 2026-10-18: the build-time procedure (start, probe, whose port, open once, say nothing, on failure carry on) is in the build skill; the skill is read when the user asks; before that: "
                "reading-list entries for the files every build opens are the path alone (`list: path`, set from tools/read-marks.py), 2026-10-18; before that: "
@@ -180,8 +181,9 @@ CEILINGS = {
                f"{_WAVE_3_PYTHON}",
         signal=f"{_READ_ANYWAY_SIGNAL}; {_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
     "web-app": Ceiling(
-        43100, was=43400, since="2026-10-18",
-        closes="rpc-constructor-calls.md and rpc-refs.md merged into rpc-calls.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
+        43000, was=43100, since="2026-10-18",
+        closes="lifecycle-seeding.md merged into lifecycle-initialize-hook.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
+               "rpc-constructor-calls.md and rpc-refs.md merged into rpc-calls.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "auth-allow-deny.md, auth-allow-if.md and auth-built-in-predicates.md merged into auth-rules.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "the dashboard skill off the fixed reads, 2026-10-18: the build-time procedure (start, probe, whose port, open once, say nothing, on failure carry on) is in the build skill; the skill is read when the user asks; before that: "
                "reading-list entries for the files every build opens are the path alone (`list: path`, set from tools/read-marks.py), 2026-10-18; before that: "
@@ -193,8 +195,9 @@ CEILINGS = {
                f"{_WAVE_3_REACT}; P3.94 (react-client.md); {_WAVE_3_PYTHON}",
         signal=f"{_READ_ANYWAY_SIGNAL}; {_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
     "backend-only": Ceiling(
-        27500, was=27700, since="2026-10-18",
-        closes="rpc-constructor-calls.md and rpc-refs.md merged into rpc-calls.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
+        27400, was=27500, since="2026-10-18",
+        closes="lifecycle-seeding.md merged into lifecycle-initialize-hook.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
+               "rpc-constructor-calls.md and rpc-refs.md merged into rpc-calls.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "auth-allow-deny.md, auth-allow-if.md and auth-built-in-predicates.md merged into auth-rules.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "reading-list entries for the files every build opens are the path alone (`list: path`, set from tools/read-marks.py), 2026-10-18; before that: "
                f"{_READ_ANYWAY}; before that: "

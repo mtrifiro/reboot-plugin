@@ -12,7 +12,7 @@ tags: [negative-space, cost, seeding]
 cluster: "C"
 still_applies: yes
 status: Resolved
-resolved_by: "python/references/servicer-transaction.md § Limits; python/references/lifecycle-seeding.md § Never"
+resolved_by: "python/references/servicer-transaction.md § Limits; python/references/lifecycle-initialize-hook.md § Never"
 ---
 
 # Twelve concurrent bulk-import transactions stalled indefinitely

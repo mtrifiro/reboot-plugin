@@ -301,7 +301,7 @@ reviews' waits.
    - Demo data: a believable dev dataset (a dozen rooms on three
      floors, not one), seeded only under `rbt dev`, so every view has
      something to show; a spatial domain seeds its geometry and checks
-     non-overlap in code (`python/references/lifecycle-seeding.md`,
+     non-overlap in code (`python/references/lifecycle-initialize-hook.md`,
      "Demo data").
    - Ready for both front doors: a `User` type, and a `description=`
      on every method, written for the AI. A description can't be
@@ -640,7 +640,7 @@ Read "How Reboot runs each method". Write one module per state type,
 take. An `async def` per method, context type matching the factory.
 Writers mutate one actor; cross-actor and external calls go in a
 `Transaction` or `Workflow`. Seed in `initialize` per
-`python/references/lifecycle-seeding.md` (aliased, batched, sequential).
+`python/references/lifecycle-initialize-hook.md` (aliased, batched, sequential).
 mcp-ui: `UserServicer` and `<X>.create(context)` in
 `mcp-ui/references/servicer-patterns.md`.
 
@@ -781,7 +781,7 @@ it is built), in the built-in steps of
   (`python/references/testing-project-setup.md`); keep a production
   `token_verifier=`.
 - Seed per test, only what each scenario needs
-  (`python/references/lifecycle-seeding.md`); let factories make ids up.
+  (`python/references/lifecycle-initialize-hook.md`); let factories make ids up.
 - When a value depends on **who is calling**, assert it across every
   actor hop: shared state crosses an actor boundary, the caller does not.
 - Tag what can't pass yet `@blocked` with its reason; leave `@wip` where
