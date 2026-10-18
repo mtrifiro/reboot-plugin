@@ -14,25 +14,25 @@ The build flow for every Reboot app with a frontend, reached from a
 **front-door skill**: [`mcp-ui`](../mcp-ui/SKILL.md) (an MCP host such
 as ChatGPT or Claude), [`web-app`](../web-app/SKILL.md) (a standalone
 browser SPA), or both. Keep the front-door skill open: it holds that
-front door's concepts, the project layout, and each step's Reboot guides
-under **"Which References to Read, and When"**. Differences are marked
-inline (`mcp-ui: … / web-app: …`); a dual-frontend app does both.
-Backend-only work starts from the [`python` skill](../python/SKILL.md).
+front door's concepts, project layout and each step's Reboot guides
+under **"Which References to Read, and When"**. Differences are marked inline (`mcp-ui: … / web-app: …`); a
+dual-frontend app does both. Backend-only work starts from the
+[`python` skill](../python/SKILL.md).
 
 **How the build talks: a report at each milestone, a step line between.**
 The user reads the build in complete reports, each written for a reader
-who saw nothing else: the welcome (`app` skill), one at each milestone
-below (the app has a domain model, a feature spec, has been built, is
-being tested with the full feature suite) and the review at the
-handoff (Step 7). Between them, never commentary such as "Now the
-stubs with their real authorizers". Each step gets one step line in the
+who saw nothing else: the welcome (`app` skill), one at each of the
+four milestones below and the review at the handoff (Step 7). Between
+them, never commentary such as "Now the stubs with their real
+authorizers". Each step gets one step line in the
 band's form, "**Reboot Design** · Writing who may call each method":
 the Flywheel stage, then the work in the user's terms, never step,
 stub, servicer or reference. It goes to `reboot-now Writing who may
 call each method`, plain words, no quotes, an apostrophe always ’, and
 may also be said in the chat in that form. Other lines between reports:
-the scope questions, the brief after them (Design Phase, item 0), a question only the user can answer, and one sentence when a
-step runs past ten minutes, saying what takes the time. Never the
+the scope questions, the brief after them (Design Phase, item 0), a
+question only the user can answer, and one sentence when a step runs
+past ten minutes, saying what takes the time. Never the
 first person: a sentence that starts with I is rewritten before it is
 sent. The model is proposed until the user accepts it at the review,
 never "settled". A page or a question is said from the app's side,
@@ -40,26 +40,26 @@ never "settled". A page or a question is said from the app's side,
 
 The sentences, so a newcomer understands on one reading: the first
 sentence about an object says why it exists, the harm it prevents or
-the job it does, with the object as its subject, and what it holds
-comes after. Each sentence under about twenty words, one idea, an
-active verb. The user's own nouns, and Reboot's own terms (domain
-object, state type, writer, transaction, authorizer, scenario), each
-said in a few words the first time. Never "actor" to the user, though
-the references use it: it is a domain object. Facts stated directly, no hedging, no praise. No em or
-en dashes, no semicolons, no parentheses, no closing sentence that
-sums up; a report's structure is short headings, a table and lists, and none of: crucial,
-essential, vital, key, robust, seamless, leverage, delve, empower,
-comprehensive, pivotal.
+the job it does, with the object as its subject; what it holds comes
+after. Each sentence under about twenty words, one idea, an active
+verb. The user's own nouns, and Reboot's terms (domain object, state
+type, writer, transaction, authorizer, scenario), each said in a few
+words the first time. Never "actor" to the user, though the references
+use it: it is a domain object. Facts stated directly, no hedging, no
+praise. No em or en dashes, semicolons or parentheses, no closing
+sentence that sums up; a report is short headings, a table and lists,
+and none of: crucial, essential, vital, key, robust, seamless,
+leverage, delve, empower, comprehensive, pivotal.
 
 A new build whose first words to the user were not the `app` skill's
 welcome says it now, with its examples from the brief, before anything else.
 
 **The reports' frame.** Each milestone report and the review, and
-the brief in part (Design Phase, item 0), stand apart from the work around them: a horizontal rule
-(`---`), a `#` title in title case, the largest heading, an intro of one or two sentences saying what
-the report is and what the user does with it, the body, what comes
-next and why, **Evidence so far**, a closing note in italics, and a
-second rule. Evidence so far lists what this milestone proved, each a
+the brief in part (Design Phase, item 0), stand apart from the work
+around them: a horizontal rule (`---`), a `#` title in title case, an
+intro of one or two sentences saying what the report is and what the
+user does with it, the body, what comes next and why, **Evidence so
+far**, a closing note in italics, and a second rule. Evidence so far lists what this milestone proved, each a
 fact with its count or date and the file that holds it: "6 feature
 files, 42 scenarios, in `tests/`. None has run yet." The review
 gathers every report's evidence, each line linked to its report. Sections
@@ -67,12 +67,11 @@ inside take `###`, so the title stands well above them. The note
 says what the report is, where it is kept and where the whole design
 is: "*This is the domain-model report, saved as
 `design/reports/2-domain-model.md`. The whole design, kept current, is
-`design/design.md`.*" The build sends it in the chat
-first, as visible text, then saves the same text, without the rules, to
-that file, the feature spec with every scenario. A report only saved
-has not been given. Each title names
-the Reboot Flywheel stage it belongs to, the words the progress band
-uses. Titles and files: Reboot Design · The Brief (`1-brief.md`),
+`design/design.md`.*" The build sends it in the chat first, as
+visible text, then saves the same text, without the rules, to that
+file, the feature spec with every scenario. A report only saved has not
+been given. Each title names the Reboot Flywheel stage it belongs to,
+the words the progress band uses. Titles and files: Reboot Design · The Brief (`1-brief.md`),
 Reboot Design · Proposed Domain Model (`2-domain-model.md`), Reboot
 Design · Feature Spec (`3-feature-spec.md`), Reboot Design · The Prototype Is
 Built (`4-built.md`), Reboot Prove · The Full Feature Suite
@@ -140,12 +139,12 @@ nothing. The next report gives the count that failed.
 code, the authorizers say who may call each, and the pages render. It
 says every scenario ran red before the code (Step 2a), marks the
 build's biggest transition, from proposal to running code, and opens
-"The app has been built." It holds what changed (each method
-has its body, the callers are enforced, the app serves its pages at its
-address), what to open (the app, and **the Reboot developer dashboard**, by
-that name and at its address: its Call Graph shows which method calls
-which, its Models page each object's state and methods), and anything not yet working and
-why.
+"The app has been built." It holds what changed (each method has its
+body, the callers are enforced, the app serves its pages at its
+address), what to open (the app, and **the Reboot developer
+dashboard**, by that name and at its address: its Call Graph shows
+which method calls which, its Models page each object's state and
+methods), and anything not yet working and why.
 
 **4. The app is being tested with the full feature suite**, as Step 6
 starts. It opens "The app is being tested with the full feature suite."
@@ -209,11 +208,11 @@ method types mean regenerating a dozen or more files.
 ### Design Phase
 
 One round of scope questions comes first, then the first prototype:
-design the whole app within that scope, build it complete, saying each
-object and decision as it is made, and review it running. From there design is a conversation in slices: agree one
-feature, show the slice of the model it adds, build it, hand it off.
-"Just build it", said up front, skips the questions and the reviews'
-waits.
+design the whole app within that scope, build it complete, each object
+and decision said in the domain-model report, and review it running.
+From there design is a conversation in slices, one feature at a time
+(item 1). "Just build it", said up front, skips the questions and the
+reviews' waits.
 
 0. **Scope first, in one round.** Before any design, ask what the
    brief leaves open with AskUserQuestion, at most four questions, each
@@ -221,13 +220,14 @@ waits.
    Recommended: which parts of the domain the first version covers
    (multi-select, in the user's nouns: reservations, housekeeping,
    rates); who uses it and in which roles; what it must never get wrong
-   (multi-select, each option a rule); and how people move things, asked only when the primary
-   view is positional (a board, a timeline, a floor plan), its main
-   action changes an item's position, and that action is frequent:
+   (multi-select, each option a rule); and how people move things, asked
+   only when the primary view is positional (a board, a timeline, a floor plan), its
+   main action changes an item's position, and that action is frequent:
    drag recommended, with the panel kept for the keyboard. Not asked
    for a phone-first app, a move that needs extra fields, or a rare or
-   costly move. A question the brief already answers is skipped. Nothing is asked after this round. With
-   no one to answer, take the recommended options and say so. The
+   costly move. A question the brief already answers is skipped.
+   Nothing is asked after this round. With no one to answer, take the
+   recommended options and say so. The
    answers go into `design/design.md` under "Scope", the rest under
    "Assumed" (defaults: the web app, the `Development()` sign-in).
    Local data is seed data, reset when the model changes, never asked.
@@ -269,8 +269,8 @@ waits.
    set aside ("`Night` rather than a calendar on `Room`: a room's
    calendar grows without bound"), goes into the domain-model report,
    not into lines as it is made; the decisions log keeps them (Step 2,
-   item 5). After the
-   review, each later feature follows the feature skill's Step 1:
+   item 5). After the review, each later feature follows the feature
+   skill's Step 1:
    agree it in plain English, show its slice of the model as rows
    under the review table, build it, hand it off, ask what comes next.
 2. **Implement the brief literally**: the interactions the user
@@ -351,13 +351,11 @@ The reader hasn't read the skill files; make the design stand alone:
   per-account"). A precise type name is fine when paired with that
   reason; the rule is no bare jargon.
 
-> BAD: `people_index_id: str`, ID of an OrderedMap actor that holds
-> this user's Persons (Shape C from state-collections.md, unbounded).
->
 > GOOD: `people_index_id: str`, points to an OrderedMap that holds
 > this user's Persons. An OrderedMap (rather than an inline list)
 > because a PRM grows without bound and the UI will paginate / sort by
-> recency.
+> recency. BAD: the same field as "ID of an OrderedMap actor (Shape C
+> from state-collections.md, unbounded)".
 
 ## State Model Assessment
 
@@ -398,9 +396,8 @@ The reader hasn't read the skill files; make the design stand alone:
 8. **Stdlib before your own types.** `Queue`, `OrderedMap`, `Presence`,
    `Topic`, `Item`, `OAuthTokenManager`, `Ciphertext`: never a `Model`
    with one of those names. Each is registered in
-   `servicers/registry.py` with its `servicers()` and `_library()`;
-   a missing one fails the first call with an unknown state type, a
-   missing library fails startup.
+   `servicers/registry.py` with its `servicers()` and `_library()`
+   (`python/references/lifecycle-application-entry.md`).
 9. **Backend LLM calls** use `reboot.agents.pydantic_ai.Agent`, never a
    raw provider SDK or a bare `pydantic_ai.Agent`, which re-bills on
    every replay (`python/references/agent-pydantic-ai.md`).
@@ -412,18 +409,16 @@ The reader hasn't read the skill files; make the design stand alone:
 ### Naming domain objects
 
 - Name each state type for what it holds and what it is for, in the
-  domain's own words. Never name it after its id or key.
-  - Bad: `GateDay`, keyed by gate plus date. The name says how it is
-    looked up, not what it is.
-  - Good: `GateSchedule`. One gate's schedule for one day: its flights
-    and closures, and the rule that no two flights overlap.
-- Test each name: would a gate controller know what it holds without
-  being told? If the name only makes sense once its id is explained,
-  rename it.
-- Before showing the design, read the type list once with this test.
-  Flag any type named after its key or its time period, such as `Day`
-  for a day's list of flights, and propose a better name.
-- Propose names before writing the API. Renaming later touches the
+  domain's own words. Never name it after its id or key: `GateDay`,
+  keyed by gate plus date, says how it is looked up; `GateSchedule`,
+  one gate's schedule for one day, its flights and closures and the
+  rule that no two flights overlap, says what it is.
+- Before showing the design, test every name: would a gate controller
+  know what it holds without being told? One that makes sense only
+  once its id is explained, or is named after its key or time period
+  (`Day` for a day's list of flights), is flagged and a better name
+  proposed.
+- Propose names before writing the API; renaming later touches the
   API, servicers, feature files and generated code.
 
 ### When Correct Decomposition Fights the UI
@@ -440,37 +435,32 @@ web-app: `python/references/patterns-cross-actor-reads.md`.
 **Run all commands from the application directory**; before each step,
 read its front-door Reboot guides. The design, the feature files and the
 API file are written into the bare folder; the template arrives at Step
-2, after them. Step 1 closes the first prototype's
-design; its acceptance comes with the running prototype (Step 7), and
-from then on "Accept the Design" sits before each feature's
-implementation.
+2, after them.
 
 **The first prototype is the whole design, built straight through and
-reported at each milestone.** Steps 1 to 7 build every feature file's
-model, methods, pages or tools and scenarios. The milestone reports
-come after Step 1 (domain model, then feature spec), the first
-complete build (built) and as Step 6 starts (the full suite), the
-review after Step 7, and the steps between are quiet. The first prototype skips the screenshot pass
-and page timing (Step 5); they come with the first update.
+reported at each milestone** (How the build talks); the steps between
+are quiet. Steps 1 to 7 build every feature file's model, methods,
+pages or tools and scenarios. The first prototype skips the screenshot
+pass and page timing (Step 5); they come with the first update.
 
 **Teach in the reports, design first.** The first build is the user's
-first look at Reboot, and the design is what it teaches most. In the
-domain-model report, each object's paragraph names the design
-question its choices answer, what the object is, what it can do or who
-may call it, and the principle behind them, as the hotel model above
-does. Reboot's terms are defined once there: the domain model is
-made of domain objects; each is defined by its state, what it
-holds, and its methods, what it can do, and runs them one at a time; a reader, writer,
-transaction or workflow is what a method may touch; an authorizer is
-who may call it; a scenario is a rule in English the suite runs. The
-review adds the dev loop, the dashboard and `rbt inspect`. A term the
-user asks about gets the reference's answer, in their words.
+first look at Reboot, and the design is what it teaches most: in the
+domain-model report, each object's paragraph names the design question
+its choices answer and the principle behind them, as the hotel model
+above does. Reboot's terms are defined once there: the domain model is
+made of domain objects; each is defined by its state, what it holds,
+and its methods, what it can do, and runs them one at a time; a
+reader, writer, transaction or workflow is what a method may touch; an
+authorizer is who may call it; a scenario is a rule in English the
+suite runs. The review adds the dev loop, the dashboard and
+`rbt inspect`. A term the user asks about gets the reference's answer,
+in their words.
 
 **Once every method has its code, start the developer dashboard**
 ([`dashboard` skill](../dashboard/SKILL.md)), before the built report:
-its Call Graph is then complete. Opened earlier, the Call Graph is
-empty. The built report says what it shows. If it fails, say so in a
-sentence and keep building.
+its Call Graph is then complete, empty if opened earlier. The built
+report says what it shows.
+If it fails, say so in a sentence and keep building.
 
 ### Step 1: API definition
 
@@ -521,12 +511,8 @@ into the prototype before the next feature. A later feature waits for
 the user's agreement unless they said up front to build on, and then
 the record says which slices were not accepted.
 
-Once accepted, the repository records it (Step 2, item 5): the design
-in `design/design.md`, the review table in `design/review.md`, an entry
-in `design/decisions.md`, the record `scripts/model_diff.py --accept`
-writes in `design/accepted.json`, and one commit holding them with
-`api/` and the feature files, the base every later model diff measures
-from.
+Once accepted, the repository records and commits it (Step 2, item
+5); that commit is the base every later model diff measures from.
 
 ### Step 2: Project shell
 
@@ -560,14 +546,14 @@ copies `templates/both/`. Then:
    `design/decisions.md` (below), and commit `api/`, `tests/*.feature`
    and `design/` with the scaffold as `Design assumed: <title>`, the
    project's first commit. When the user accepts at the first handoff
-   (Step 7), run `python3 scripts/model_diff.py --accept`, add the
-   entry, and commit as `Design accepted: <title>`: that commit is the
-   base every later `model_diff.py` measures from, and what the pull
-   request and the release record mean by "accepted". Built without
-   stopping, the record stays marked not accepted.
-
-   `design/decisions.md` is a log, newest entry last, never rewritten:
-   each acceptance adds one entry with what was decided and why
+   (Step 7), run `python3 scripts/model_diff.py --accept` (it writes
+   `design/accepted.json`), add the entry, and commit them with `api/`
+   and the feature files as `Design accepted: <title>`: that commit is
+   the base every later
+   `model_diff.py` measures from, and what the pull request and the
+   release record mean by "accepted". Built without stopping, the
+   record stays marked not accepted. `design/decisions.md` is
+   append-only, one entry per acceptance with what was decided and why
    ([`references/flywheel.md`](references/flywheel.md), "The decisions
    log").
 
@@ -575,9 +561,9 @@ copies `templates/both/`. Then:
 
 Before any servicer body: read "How Reboot decides who may call" (Step 4's
 list), then declare every servicer class with each method raising
-`NotImplementedError` and its real `authorizer()` (the test harness
-denies every call to a servicer without one, so a run without them
-fails on `PermissionDenied` and proves nothing), register them in
+`NotImplementedError` and its real `authorizer()` (without one the
+harness denies every call with `PermissionDenied` and the run proves
+nothing; Step 4), register them in
 `servicers/registry.py`, and run the design's scenarios
 (`scripts/test.sh full`). Each must fail for the reason its own
 words name, the [`feature` skill](../feature/SKILL.md)'s Step 2a; a
@@ -628,12 +614,12 @@ test harness, `rbt serve` and Reboot Cloud deny with `PermissionDenied`
 - **`allow()` only for genuinely public endpoints** (health checks,
   public sign-up or catalog reads); it survives into production, so
   never use it to quiet the dev warning or a failing test.
-- **Pick the production provider before real users**, because user IDs
-  are namespaced per provider and switching strands all user-keyed
-  state. `Development` is dev-only; don't launch on `Anonymous` to
-  "upgrade later"; `Google` / `GitHub` give only a user id; `Auth0` when
-  the app needs user management. Without `claims=[...]` the app gets
-  only an opaque user id and `set_claims` is never called
+- **Pick the production provider before real users**: user IDs are
+  namespaced per provider, so switching strands all user-keyed state.
+  `Development` is dev-only; never launch on `Anonymous` to "upgrade
+  later"; `Google` / `GitHub` give only a user id; `Auth0` when the app
+  needs user management. Without `claims=[...]` the app gets an opaque
+  user id only and `set_claims` is never called
   (`python/references/auth-claims.md`).
 - **`allowed_origins`.** Outside `rbt dev run`, an app with `oauth=`
   won't start without explicit `OAuth(..., allowed_origins=[...])`:
@@ -654,8 +640,8 @@ test harness, `rbt serve` and Reboot Cloud deny with `PermissionDenied`
 Read "How the screens talk to Reboot".
 1. The template brought the shell: mcp-ui: `frontend/`, one bundle per
    UI under `frontend/mcp/<name>/`; web-app: `web/`. Versions are pinned
-   to what the plugin ships; don't regenerate with
-   `npm create vite@latest` (emits React 19 / TypeScript 6).
+   to what the plugin ships (`templates/README.md`, Versions); don't
+   regenerate with `npm create vite@latest`.
 2. `npm install` in `frontend/` or `web/`.
 3. `uv run rbt generate` again: the React bindings need `node_modules`.
 4. Write the UI from the references.
@@ -696,20 +682,20 @@ Read "How the screens talk to Reboot".
    uv run --with playwright python scripts/page_timing.py <routes>
    ```
 
-   (`--mode development` keeps the minified production bundle and reads
-   `.env.development`, so it calls the local backend.) Dual-frontend:
+   (`--mode development`: the minified production bundle, reading
+   `.env.development` so it calls the local backend.) Dual-frontend:
    `npm run build` in `frontend/`, then the script alone; the backend
    serves the build. It prints each route's worst content time, LCP
-   and CLS and exits 1 over a threshold. Locally the network is free,
-   so a slow load is the bundle (a route's code split out with
-   `lazy()`, no heavy library on the first screen) or, far more often,
-   a reader the page waits on that does too much
+   and CLS and exits 1 over a threshold. The network is free locally,
+   so a slow load is the bundle (split a route out with `lazy()`, no
+   heavy library on the first screen) or, far more often, a reader the
+   page waits on that does too much
    (`python/references/patterns-cross-actor-reads.md`: one fan-out
    deep, materialize on write). Fix what you can in one pass; name each
    route still over, with its numbers and cause, in the handoff; stop
-   the preview (`pkill -f 'vite preview --outDir dist-timing'`). MCP UIs render inside the host, which no script times:
-   hold them to the same thresholds by keeping each to one reader and a
-   small bundle.
+   the preview (`pkill -f 'vite preview --outDir dist-timing'`). MCP
+   UIs render inside the host, which no script times: hold them to the
+   same thresholds by keeping each to one reader and a small bundle.
 
 ### Step 6: Tests
 
@@ -775,9 +761,9 @@ cards"), then:
 2. The result: scenarios passed, anything `@blocked` and why, mypy
    clean, each route's load against the thresholds (Step 5) with any
    still over and its cause.
-3. The assumptions as made (Design Phase, item 0), and every deviation
-   from the brief or from the plan's own specs, with its reason (item
-   2); the first time, the review table, Beyond the brief and the look
+3. The assumptions as made (Design Phase, item 0) and every deviation
+   from the brief or the plan's own specs, with its reason (item 2);
+   the first time, the review table, Beyond the brief and the look
    ("Accept the Design"), and the ask last.
 4. The state types and methods as built, one line each (Step 1), when
    they changed after the design; and whether the design was accepted
@@ -825,11 +811,10 @@ scenarios pass and its page loads.
    one line each. `python3 scripts/model_diff.py`
    (from the accepted design, else `HEAD`) sends any design change
    through "Accept the Design" before step 5, `design/design.md`
-   updated. Once accepted: `design/review.md` rewritten, an entry
-   appended to `design/decisions.md` (Step 2.5; **Replaces** names the
-   entries it overturns), `python3 scripts/model_diff.py --accept`, and
-   a commit, "Design accepted: <what>". A new scenario under an
-   existing rule, or a fix, stays in Prove.
+   updated. Once accepted, the record as at Step 2.5: `design/review.md`
+   rewritten, the decisions entry (its **Replaces** names the entries
+   it overturns), `--accept`, and the commit "Design accepted: <what>".
+   A new scenario under an existing rule, or a fix, stays in Prove.
 5. Update servicer methods, and the authorizer of any servicer whose
    methods changed, as the accepted "Who may call" says. An authorizer
    change the accepted design didn't name is a design change: back to
