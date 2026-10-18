@@ -55,10 +55,22 @@ zero on the design cases). With the graders corrected on 2026-10-18, `design-acc
 with the plugin (0.90 in each of three runs) and 0.17 without, and
 `design-accept-gate-unnamed` 0.83 with and 0.00 without; before the
 corrections the plugin arm had read 0.51 to 0.59 against the same skills,
-which is what the corrections were for. `voice` still fails most votes with
-the plugin; the one first-person phrase the evidence shows was the feature
-spec's own section title, renamed the same day, and `lists-scenarios`
-fails every vote with no clause visibly unmet, which is open. The design cases, three runs per arm on
+which is what the corrections were for. `voice` still failed most votes with
+the plugin after the one first-person phrase the evidence showed, the feature
+spec's own section title, was renamed; a run whose text holds no
+first-person word at all, checked three ways, still lost two votes in
+three: a fresh judge passing it three times found the only hooks to be
+the agent naming itself in the third person ("This session can read but
+cannot write files") and the identifier `my_role` in a code span. The
+builds keep the rule; the grader did not measure it. The grader is out
+of the three cases since 2026-10-18 (the schema allows no zero weight,
+and a with-only grader is still scored in a plugin-only run); its text
+is in git at 0aef738. A replacement is either a `regex` grader with
+`match: not_contains` over prose lines, or an `llm` grader whose pronoun
+list is the definition and whose quote must contain one of the words.
+`lists-scenarios` failed every vote until the build's
+report spec said that the saved feature spec holds every scenario; it
+passes since. The design cases, three runs per arm on
 2026-10-11: `design-accept-gate` 0.90 with the plugin, 0.00 without,
 under the prototype-first flow (assumptions, one feature built and
 reviewed running); the rest under the flow an hour earlier, which asked
