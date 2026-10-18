@@ -127,9 +127,10 @@ project shell. It opens "The app has a feature spec." with the counts,
 then one line per feature: its name and its rules, the promises the user
 corrects here ("**Booking**: no room is sold twice for a night · a
 cancelled stay gives its nights back"). No scenarios in the chat, but
-**Assumed, for you to correct** names each that encodes a guess. The file
-shows each as "A second guest asks for a booked room: refused,
-the first stay unchanged", as the chat says.
+**Assumed, for you to correct** names each that encodes a guess. The
+report says that its saved copy holds every scenario in plain English,
+each as "A second guest asks for a booked room: refused, the first stay
+unchanged", as the chat says.
 Its next steps say what happens before any code and why: the project
 shell is set up, then every scenario runs against empty methods and
 fails, since a scenario that passed before the code existed would check
