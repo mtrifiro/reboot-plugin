@@ -68,9 +68,9 @@ Apps read secrets from `os.environ`; `rbt dev run` loads them via
 **When `.env` changes:** `rbt dev run` watches its `--env-file` and
 restarts with it re-read (1.6.0 source); shell-exported variables are
 read once at start. One 1.6.0 project (client-portal) saw a changed
-value ignored until a full restart, so if it doesn't show, stop and
-start the backend (see "Stop, restart, reset"). Dev vs. Reboot Cloud
-secrets: `python/references/lifecycle-secrets.md`.
+value ignored until a full restart: if it doesn't show, stop and start
+the backend ("Stop, restart, reset"). Dev vs. Reboot Cloud secrets:
+`python/references/lifecycle-secrets.md`.
 
 ## Step 5: Start the processes
 
@@ -104,17 +104,15 @@ ones under "Stop, restart, reset", in one command.
 
 ### Tunnel: MCP branch, only when the client is elsewhere
 
-**Skip for a Web App**: it has no MCP clients, and a tunnel publishes
-the dev server (and its `Development()` sign-in) on a public URL,
-start one only if the user asks for a shareable preview.
-
-For an MCP UI, a client on this machine (Claude Code, Claude Desktop,
-VSCode, Goose, MCPJam) reaches the backend at `http://localhost:<port>`
-directly: skip the tunnel too. Start one only when the client runs
-elsewhere (ChatGPT, or a Claude on another machine) or the user asks,
-and say in the handoff that its URL is public and exposes the
-`Development()` sign-in. Then, before the backend, run the bundled
-`cloudflared` shim in its own background shell:
+A tunnel publishes the dev server, and its `Development()` sign-in,
+on a public URL. **Skip for a Web App** (no MCP clients), unless the
+user asks for a shareable preview. Skip it too for an MCP UI whose
+client is on this machine (Claude Code, Claude Desktop, VSCode, Goose,
+MCPJam): it reaches `http://localhost:<port>` directly. Start one only when
+the client runs elsewhere (ChatGPT, or a Claude on another machine) or
+the user asks, and say in the handoff that its URL is public and
+exposes the `Development()` sign-in. Then, before the backend, run the
+bundled `cloudflared` shim in its own background shell:
 
 - `--url http://localhost:<port>`, the `dev run --port=` value in `.rbtrc`.
 - `--metrics localhost:<METRICS_PORT>`: a free port (default `4040`).
@@ -152,16 +150,15 @@ traffic:
 
 1. **Tell the user**, e.g. "Setup wizard (connect an MCP client) at
    http://localhost:<port>".
-2. **Open it once**, best-effort:
+2. **Open it once**, at first startup, best-effort:
 
    ```sh
    "$BROWSER" http://localhost:<port> || xdg-open http://localhost:<port> || \
      python3 -m webbrowser http://localhost:<port>
    ```
 
-Open it **exactly once, at first startup: never on reloads**: under
-`--watch` the backend reprints its "serving traffic" banner on every
-hot reload, so don't add any reload-driven re-open.
+**Never on reloads**: under `--watch` the backend reprints its "serving
+traffic" banner on every hot reload, so no reload-driven re-open.
 
 **Skip for a Web App** (no wizard is served). Open it for every
 MCP-branch app, including a **tools-only app** the wizard is how the
@@ -200,10 +197,8 @@ Confirm every process is up from its logs, then give the user:
 - Web App: the frontend dev-server URL and a first page to open;
 - Both: all of the above.
 
-> **Always start every process the app needs**: backend, frontend (if
-> any), and the tunnel only when the MCP client is elsewhere (never
-> MCPJam). The app is
-> unusable until all are up.
+> **Always start every process the app needs** (Step 5; never MCPJam):
+> the app is unusable until all are up.
 
 ## Stop, restart, reset
 

@@ -20,8 +20,7 @@ Call Graph is empty.
 
 Come here when the [`build` skill](../build/SKILL.md) directs you
 (once every method has its code, before its built report) or the user
-asks for the dashboard. Opened before the code, its Call Graph is
-empty.
+asks for the dashboard.
 
 > This skill only **starts the dashboard**; running the app is the
 > [run skill](../run/SKILL.md). `rbt dev run` doesn't start a

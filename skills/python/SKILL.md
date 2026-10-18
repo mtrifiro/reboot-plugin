@@ -37,13 +37,6 @@ Any Python for a Reboot app (see the description). Specifically:
 - Verifying any change: **type-check with `mypy backend/ tests/` and fix all
   errors** (see "Type-checking" below).
 
-## Rule Categories by Priority
-
-References are grouped by filename prefix into the categories, in
-priority order, of `references/_sections.md`; the catalog below follows
-that order. `Workflow(...)` is the fourth servicer context type; its
-router `servicer-workflow.md` sends you to six parts.
-
 ## Critical Rules
 
 The references hold the shapes; these are the rules most often broken,
@@ -94,8 +87,6 @@ each with the file that explains it:
   with `--application-name=<app>` (canonical since Reboot 1.0.4;
   `--name` is a deprecated alias that warns)
   (`references/lifecycle-rbtrc.md`).
-- **Changing an API** that has persisted state or is deployed: read
-  `references/api-schema-evolution.md` first.
 - **`Queue`, `Topic`, `OrderedMap`, `Presence`, `Item` are stdlib actor
   names: use them, don't redefine them.** When a design names one
   ("publish to a `Topic`", "members in an `OrderedMap`"), _import_ the
@@ -105,9 +96,9 @@ each with the file that explains it:
 
 ## How to Use
 
-Footguns are spread across references; skipping the right one means a
-runtime error it would have prevented. Load what the task requires from
-the lists below:
+Footguns are spread across the references: skipping the right one
+means the runtime error it would have prevented. Load what the task
+requires from the lists below:
 
 - Read each reference **once**, at the step that needs it (everything
   read is re-sent every later turn); skip a line ending *Only when …*
@@ -200,17 +191,15 @@ etc. is almost always wrong:
 | A field holds a password/API key/secret/PII       | `Ciphertext`        | `stdlib-ciphertext.md`   |
 | Encrypt at rest / crypto-shred (right-to-erasure) | `Ciphertext`        | `stdlib-ciphertext.md`   |
 
-Each stdlib reference lists its registration: forgetting
-`<thing>_library()` and `<thing>.servicers()` in `Application(...)`
-fails on the type's first call (unknown state type), not at startup;
-only a missing dependency library fails at startup with
-`Missing required libraries: …`.
+Each stdlib reference lists its registration, `<thing>_library()` and
+`<thing>.servicers()` in `Application(...)`; a missing one fails on the
+type's first call, not at startup
+(`references/lifecycle-application-entry.md`).
 
-Backend LLM calls (chat, agents, tool-using assistants) go through the
-durable `reboot.agents.pydantic_ai.Agent`, **never** a raw `anthropic` /
-`openai` SDK or bare `pydantic_ai.Agent`, which re-hits (and re-bills)
-the provider on every workflow replay. Read `agent-pydantic-ai.md`
-first.
+Backend LLM calls go through the durable
+`reboot.agents.pydantic_ai.Agent`, **never** a raw `anthropic` /
+`openai` SDK or bare `pydantic_ai.Agent`, which re-bills the provider
+on every workflow replay (`agent-pydantic-ai.md`, read first).
 
 ### Authorization
 
@@ -258,8 +247,10 @@ wrong context type, nonexistent response fields, wrong return types.
 ## Available Reference Files
 
 Files in `references/` are named `{prefix}-{topic}.md`, prefix per
-`references/_sections.md`.
-Load only what the task needs (the lists above say when). Full catalog:
+`references/_sections.md`; the catalog below follows its priority
+order. `servicer-workflow.md` is the router for `Workflow(...)`, the
+fourth servicer context type, and sends you to its six parts. Load
+only what the task needs (the lists above say when). Full catalog:
 
 <!-- generated:start catalog skill=python -->
 **Lifecycle**

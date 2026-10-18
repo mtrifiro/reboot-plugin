@@ -62,12 +62,11 @@ an API:
 
 Ask whether that is the feature; iterate on the English until they
 agree: the file follows the words. In a build, the first prototype's
-features are written from the build's scope round and reviewed
-running. Each later feature after that is one slice of the design
-conversation: agreed here, its
-slice of the domain model shown, then "Accept the Design", where the
-user accepts the rules, their scenarios and the domain model together,
-before any implementation.
+features come from the scope round and are reviewed running; each later
+feature is one slice of the design conversation: agreed here, its slice
+of the domain model shown, then "Accept the Design", where the user
+accepts the rules, their scenarios and the model together, before any
+implementation.
 
 ## Step 2: Write it down, tagged `@wip`
 
@@ -135,11 +134,10 @@ until the failure is the behavior's.
   `testing-features.md` (*Races and outside services*). If a case
   cannot be made to fail, say so to the user rather than writing a
   scenario that passes either way.
-- **Red is expected here.** A failing `@wip` scenario shows red on the
-  dashboard's Features page; tell the user that is the point of this
-  step, not a broken suite.
-- **Report it:** tell the user which scenarios failed, and why, before
-  building.
+- **Red is expected here, and reported.** A failing `@wip` scenario
+  shows red on the dashboard's Features page: tell the user that is the
+  point of this step, not a broken suite, and which scenarios failed
+  and why, before building.
 
 ### A fix, a bug report, a review finding
 
@@ -153,13 +151,13 @@ change behavior, not permission to skip the feature. For each:
 2. Write that as a scenario under the rule it breaks (or a new rule),
    tagged `@wip`, in the feature that owns the behavior, the ticket's
    id in its name when there is one.
-3. Route it ([`flywheel.md`](../build/references/flywheel.md), "The
-   routing rule"; `python3 scripts/model_diff.py HEAD` sorts it). A new
-   scenario under an existing rule is a code fix: it stays in Prove. A
-   new or reworded rule, a changed scenario, or a fix that needs an API
-   change or changes who may call a method (an `authorizer()`) is a
-   design change: show the model diff and take it through
-   the build's "Accept the Design" before any code.
+3. Route it: `python3 scripts/model_diff.py HEAD` sorts it by the
+   routing rule ([`flywheel.md`](../build/references/flywheel.md), "The
+   routing rule"). A new scenario under an existing rule is a code fix
+   and stays in Prove; a new or reworded rule, a changed scenario, an
+   API change or a change to who may call a method (an `authorizer()`)
+   is a design change: show the model diff and take it through the
+   build's "Accept the Design" before any code.
 4. Show the user the scenarios, and run them red (Step 2a), before
    any code. Approval of the fix ("go", "fix all 4") is not agreement
    on the scenarios: show them first.
@@ -196,17 +194,16 @@ else the feature must do, write it, see it fail, make it pass.
   its situation, under the rule it illustrates, else at the top level.
 - **Ids and saved values** as `testing-features.md` says: a factory
   makes the id up (`the resulting state id is saved as "account id"`),
-  given only when it means something to the app, recalled bare
-  (`<account id>`, never quoted).
+  an id is given only when it means something to the app, and a saved
+  value is recalled bare (`<account id>`, never quoted).
 - **Every rule has a scenario**: a `Rule:` with none is checked by
   nothing and stays green while false.
-- **`@wip` moves down as scenarios land**: on each written rule or
-  scenario, off the feature, so the dashboard shows exactly what is in
-  progress.
-- **`@blocked` on what cannot pass yet**: a declared error the app does
-  not raise yet, or a scenario needing a person to act first. The
-  paragraph under `Scenario:` says why; the dashboard shows it. Never
-  delete or weaken a scenario to make the suite green.
+- **`@wip` moves down as scenarios land**, off the feature, so the
+  dashboard shows exactly what is in progress; **`@blocked` on what
+  cannot pass yet** (a declared error the app does not raise yet, a
+  person who must act first), its why under `Scenario:`, which the
+  dashboard shows (`testing-features.md`, Tags). Never delete or weaken
+  a scenario to make the suite green.
 - **A web app scenario** when a person does the feature in the app: the
   clicks, what they see, and backend assertions on the state
   (`testing-web-app.md`); its run records a video and screenshots for

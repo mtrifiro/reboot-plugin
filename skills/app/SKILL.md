@@ -37,9 +37,11 @@ parentheses; facts, not praise.
 
 A **front door** is the way people reach a Reboot app's backend: the
 interface they use to get to its data and actions. There are two: a
-**web app** (a website in a browser) and an **MCP UI** (tools and views
-inside an AI chat app such as Claude or ChatGPT). An app can have
-either or both; the backend behind them is the same.
+**web app** (`web-app`: a website served at a URL and used in a normal
+browser, a React frontend on the Reboot backend) and an **MCP UI** (`mcp-ui`: tools and views inside an
+MCP host such as Claude, ChatGPT, VSCode or Goose, any visual UI
+embedded in the host as MCP UI artifacts). An app can have either or
+both; the backend behind them is the same.
 
 Decide which front door to build first, then build it with the
 [`build` skill](../build/SKILL.md) plus the matching front-door skill
@@ -47,10 +49,10 @@ Decide which front door to build first, then build it with the
 
 **Invoke them as skills, not as files.** In Claude Code that is the
 Skill tool (`reboot:build`, then `reboot:web-app` or `reboot:mcp-ui`);
-in Codex, the skill by name. Reading `SKILL.md` with Read instead puts
-the same words in front of you but not the skill's own step order, and
-the plugin's band and checks key on the invocation. A build that skims
-the file is the one that skips the checkpoint.
+in Codex, the skill by name. Reading `SKILL.md` with Read instead gives
+the words without the skill's own step order, and the plugin's band and
+checks key on the invocation; a build that skims the file skips the
+checkpoint.
 
 ## Routing
 
@@ -60,14 +62,6 @@ design (`build`, Design Phase). What varies is which front door is
 built first. Design, the Reboot Flywheel's first stage, starts here and
 ends at the build skill's "Accept the Design"
 ([`build/references/flywheel.md`](../build/references/flywheel.md)).
-
-### The two destinations
-
-- **`mcp-ui`** exposed through an MCP host (ChatGPT, Claude, VSCode,
-  Goose, etc.) via MCP tools; any visual UI is embedded in the host as
-  MCP UI artifacts.
-- **`web-app`** served at a URL and used in a normal browser: the
-  Reboot backend behind a React frontend.
 
 ### Triggers (verbatim in the prompt)
 
@@ -122,9 +116,6 @@ front door".
 
 ## Note
 
-On every route, `build` writes each capability as a `@wip` feature file
-from the scope round, before its API exists ([`feature`
-skill](../feature/SKILL.md)). Don't invoke `python` for an MCP UI or
-Web App: the front-door skills' Reboot guides name the `python`
+Don't invoke `python` for an MCP UI or Web App: the front-door skills' Reboot guides name the `python`
 references each step needs. A dual-frontend app reads both lists, each
 reference once.
