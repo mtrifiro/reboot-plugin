@@ -56,15 +56,16 @@ SKILLS_READ = {
 }
 
 # Files outside the reading lists that the build SKILL.md tells every
-# build to read in full: the templates' README (Step 2). Counted with
-# the SKILL.md files. flywheel.md left this list on 2026-10-18: the
-# parts a first build needs (the prototype card, the Tone, the ask, the
-# decisions log) moved into the build skill, and the rest is read on a
-# change, as its frontmatter says (tools/read-marks.py showed 4 of 7
-# builds never opened it).
+# build to read in full, counted with the SKILL.md files. Empty since
+# 2026-10-18: flywheel.md's first-build parts (the prototype card, the
+# Tone, the ask, the decisions log) and the templates README's two rules
+# (the scaffold's own files are never edited; vite.config.ts is copied
+# exactly) and copy command moved into the build skill, and the rest of
+# each is read on a condition its text names (tools/read-marks.py showed
+# 4 of 7 builds never opening either).
 FIXED_READS = {
-    "mcp-ui": ["build/templates/README.md"],
-    "web-app": ["build/templates/README.md"],
+    "mcp-ui": [],
+    "web-app": [],
     "backend-only": [],
 }
 
@@ -152,8 +153,9 @@ _VISUAL_SIGNAL = ("the design-look evals stay green, and a first build's screens
                   "a drawn primary view with direct manipulation unless plain was asked")
 CEILINGS = {
     "mcp-ui": Ceiling(
-        47400, was=48800, since="2026-10-18",
-        closes="flywheel.md off the fixed path, 2026-10-18: the prototype card, the Tone, the ask and the decisions log moved into the build skill (Step 2.5, Step 7), which every build reads; the rest is read on a change (tools/read-marks.py: 4 of 7 builds never opened flywheel.md); before that: "
+        44800, was=47400, since="2026-10-18",
+        closes="the templates README off the fixed path, 2026-10-18: its two rules (the scaffold's own files are never edited; vite.config.ts is copied exactly) and the copy command moved into build Step 2; the file table is read when a file's job is in question (tools/read-marks.py: 4 of 7 builds never opened it); before that: "
+               "flywheel.md off the fixed path, 2026-10-18: the prototype card, the Tone, the ask and the decisions log moved into the build skill (Step 2.5, Step 7), which every build reads; the rest is read on a change (tools/read-marks.py: 4 of 7 builds never opened flywheel.md); before that: "
                "the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: "
                f"{_VISUAL}; {_NARRATE}; {_TEACH}; before that: {_SLICES}; {_COUNTED}, and "
                f"web-app/references/ui-design.md, which mcp-ui/SKILL.md names as "
@@ -163,8 +165,9 @@ CEILINGS = {
                f"{_WAVE_3_PYTHON}",
         signal=f"{_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
     "web-app": Ceiling(
-        44900, was=46400, since="2026-10-18",
-        closes="flywheel.md off the fixed path, 2026-10-18: the prototype card, the Tone, the ask and the decisions log moved into the build skill (Step 2.5, Step 7), which every build reads; the rest is read on a change (tools/read-marks.py: 4 of 7 builds never opened flywheel.md); before that: "
+        42400, was=44900, since="2026-10-18",
+        closes="the templates README off the fixed path, 2026-10-18: its two rules (the scaffold's own files are never edited; vite.config.ts is copied exactly) and the copy command moved into build Step 2; the file table is read when a file's job is in question (tools/read-marks.py: 4 of 7 builds never opened it); before that: "
+               "flywheel.md off the fixed path, 2026-10-18: the prototype card, the Tone, the ask and the decisions log moved into the build skill (Step 2.5, Step 7), which every build reads; the rest is read on a change (tools/read-marks.py: 4 of 7 builds never opened flywheel.md); before that: "
                "the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: "
                f"{_VISUAL}; {_NARRATE}; {_TEACH}; before that: {_SLICES}; {_COUNTED}; {_WAVE_3_BUILD}; "
                f"{_WAVE_3_REACT}; P3.94 (react-client.md); {_WAVE_3_PYTHON}",

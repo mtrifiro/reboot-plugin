@@ -515,13 +515,32 @@ Once accepted, the repository records and commits it (Step 2, item
 
 ### Step 2: Project shell
 
-Read "How a Reboot project is set up". Copy `templates/<front-door>/` with
-its `copy.sh --merge` (see [`templates/README.md`](templates/README.md));
-never retype a scaffold file from memory. `--merge` fills the
-placeholders, renames paths, keeps every file the project already has
-(step 1's API file, a `CLAUDE.md`). The sample servicer, feature, test
-module and UI are replaced in steps 3, 5 and 6; a dual-frontend app
-copies `templates/both/`. Then:
+Read "How a Reboot project is set up". Copy `templates/<front-door>/`
+with its `copy.sh`, never retyping a scaffold file from memory
+(`<plugin>` is the plugin root, the directory holding `bin/rbt`):
+
+```sh
+<plugin>/skills/build/templates/copy.sh --merge <mcp-ui|web-app|both> . <project> <app> "<Title>"
+```
+
+`--merge` fills the placeholders, renames paths, keeps every file the
+project already has (step 1's API file, a `CLAUDE.md`), and gives the
+project ports and an accent of its own. The sample servicer, feature,
+test module and UI are replaced in steps 3, 5 and 6; a dual-frontend
+app copies `templates/both/`. The scaffold's own files are never
+edited: `.python-version`, `.gitignore`, `CLAUDE.md`,
+`tests/run_progress.py`, `tests/conftest.py`, `tests/last_run.py`,
+`tests/feature_lint.py`, `tests/step_order.py`,
+`tests/harness_hygiene.py`, `tests/model_diff_test.py`,
+`scripts/test.sh`, `scripts/deploy.sh`, `scripts/api_removals.py`,
+`scripts/model_diff.py`, `scripts/prove_comment.py`,
+`scripts/api_lint.py`, `scripts/placeholder.py`, `scripts/accent.py`
+(run it to change the accent), `scripts/doctor.sh`,
+`.githooks/pre-push`, `.github/workflows/prove.yml`; mcp-ui:
+`frontend/vite.config.ts` is copied exactly. What every file is for,
+and when the others change:
+[`templates/README.md`](templates/README.md), read when a file's job is
+in question and for the handoff's tour (Step 7). Then:
 
 1. `uv sync`.
 2. `uv run rbt generate`. Don't read the output; the servicer signature
