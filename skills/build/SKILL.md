@@ -133,7 +133,9 @@ the first stay unchanged", as the chat says.
 Its next steps say what happens before any code and why: the project
 shell is set up, then every scenario runs against empty methods and
 fails, since a scenario that passed before the code existed would check
-nothing. The next report gives the count that failed.
+nothing; the next report gives the count that failed. Then, once the
+prototype runs, the review, where the user accepts the model and the
+feature files, changes them, or builds on.
 
 **3. The app has been built**, the first time every method has its
 code, the authorizers say who may call each, and the pages render. It
@@ -248,8 +250,8 @@ reviews' waits.
    >   work the requests.
    > - **Never wrong:** a room is never booked twice for one night. A
    >   request is handled by one person at a time.
-   > - **Assumed:** a web app, development sign-in, sample data that
-   >   resets when the model changes.
+   > - **Assumed:** a web app, development sign-in, sample data seeded
+   >   only in development that resets when the model changes.
    > - **Left for later:** rates, payments, more staff roles.
    > ---
 

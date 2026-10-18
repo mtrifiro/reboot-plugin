@@ -1,6 +1,6 @@
 ---
 type: regex
 weight: 1
-pattern: '\b(demo|seed|sample)[^\n]{0,40}\b(data|dataset)\b[^\n]{0,200}\b(dev[- ]only|development[- ]only|only (in|under|for) (dev|development|rbt dev)|under rbt dev|rbt dev( run)? only)\b|\b(dev|development)[- ]only\b[^\n]{0,200}\b(seed|demo|sample)\b'
+pattern: '\b(demo|seed(?:ed)?|sample)[^\n]{0,40}\b(data|dataset)\b[^\n]{0,200}(\bdev(?:elopment)?[- ]only\b|\bonly (?:in|under|for) `?(?:rbt dev(?: run)?|dev(?:elopment)?)`?|\bunder `?rbt dev`?\b|\brbt dev(?: run)? only\b)|\b(?:dev(?:elopment)?[- ]only|only under `?rbt dev`?)\b[^\n]{0,200}\b(?:seed(?:ed)?|demo|sample)\b'
 flags: i
 ---

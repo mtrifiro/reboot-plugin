@@ -163,8 +163,9 @@ _READ_ANYWAY_SIGNAL = ("tools/read-marks.py keeps showing them read whole in eve
                        "design graders stay green")
 CEILINGS = {
     "mcp-ui": Ceiling(
-        45500, was=45600, since="2026-10-18",
-        closes="lifecycle-seeding.md merged into lifecycle-initialize-hook.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
+        45500, was=45500, since="2026-10-18",
+        closes="the feature spec's next steps name the review and its answers, and the brief says the sample data is seeded only in development (build, How the build talks, report 2; Design Phase, item 0), 2026-10-18: about thirty words on each front door, for the explains-the-stop and demo-data graders; before that: "
+               "lifecycle-seeding.md merged into lifecycle-initialize-hook.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "rpc-constructor-calls.md and rpc-refs.md merged into rpc-calls.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "auth-allow-deny.md, auth-allow-if.md and auth-built-in-predicates.md merged into auth-rules.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "the dashboard skill off the fixed reads, 2026-10-18: the build-time procedure (start, probe, whose port, open once, say nothing, on failure carry on) is in the build skill; the skill is read when the user asks; before that: "
@@ -179,10 +180,12 @@ CEILINGS = {
                f"(mcp-ui/SKILL.md); P4.25, P4.27, P4.32 (api-method-types.md); "
                f"P3.175 (api-state-shapes.md); {_WAVE_3_BUILD}; {_WAVE_3_REACT}; "
                f"{_WAVE_3_PYTHON}",
-        signal=f"{_READ_ANYWAY_SIGNAL}; {_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
+        signal="the explains-the-stop and demo-data graders stay green with the plugin; "
+               f"{_READ_ANYWAY_SIGNAL}; {_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
     "web-app": Ceiling(
-        43000, was=43100, since="2026-10-18",
-        closes="lifecycle-seeding.md merged into lifecycle-initialize-hook.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
+        43100, was=43000, since="2026-10-18",
+        closes="the feature spec's next steps name the review and its answers, and the brief says the sample data is seeded only in development (build, How the build talks, report 2; Design Phase, item 0), 2026-10-18: about thirty words on each front door, for the explains-the-stop and demo-data graders; before that: "
+               "lifecycle-seeding.md merged into lifecycle-initialize-hook.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "rpc-constructor-calls.md and rpc-refs.md merged into rpc-calls.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "auth-allow-deny.md, auth-allow-if.md and auth-built-in-predicates.md merged into auth-rules.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
                "the dashboard skill off the fixed reads, 2026-10-18: the build-time procedure (start, probe, whose port, open once, say nothing, on failure carry on) is in the build skill; the skill is read when the user asks; before that: "
@@ -193,7 +196,8 @@ CEILINGS = {
                "the wording pass of 2026-10-18 (restatements said once, in the build, app, feature, run, dashboard, python and front-door skills, flywheel.md and the templates README; no rule removed); before that: "
                f"{_VISUAL}; {_NARRATE}; {_TEACH}; before that: {_SLICES}; {_COUNTED}; {_WAVE_3_BUILD}; "
                f"{_WAVE_3_REACT}; P3.94 (react-client.md); {_WAVE_3_PYTHON}",
-        signal=f"{_READ_ANYWAY_SIGNAL}; {_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
+        signal="the explains-the-stop and demo-data graders stay green with the plugin; "
+               f"{_READ_ANYWAY_SIGNAL}; {_VISUAL_SIGNAL}; {_TEACH_SIGNAL}; {_SLICES_SIGNAL}; {_WAVE_3_SIGNAL}"),
     "backend-only": Ceiling(
         27400, was=27500, since="2026-10-18",
         closes="lifecycle-seeding.md merged into lifecycle-initialize-hook.md, one frame for one situation, every Never, Limit and error row kept, 2026-10-18; before that: "
