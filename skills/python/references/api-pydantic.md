@@ -7,6 +7,7 @@ summary: "A non-zero `Field` default is rejected at import; tags, zero defaults,
 step: api
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---

@@ -7,6 +7,7 @@ summary: "Pass servicer classes, not instances, and register stdlib libraries; `
 step: shell
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---

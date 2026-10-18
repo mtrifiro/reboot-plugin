@@ -7,6 +7,7 @@ summary: "Predicates must be keyword-only with `**kwargs` and check `context.app
 step: auth
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: "https://docs.reboot.dev/users/authorization"
 ---

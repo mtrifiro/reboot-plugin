@@ -23,6 +23,11 @@ when: "you start other work from inside a `Workflow`"
 via: ""               # optional. A router file that lists this one (e.g.
                       # servicer-workflow.md); the file is then left out of the build
                       # reading lists and reached through the router.
+list: ""              # optional. "path": the reading lists name this file by its
+                      # path alone, no summary, because builds open it in every
+                      # case (tools/read-marks.py); the summary stays for the
+                      # catalog, the Plugin Browser and the linter. Unconditional
+                      # files only; a conditional one shows its condition anyway.
 verified: 1.6.0       # Reboot version this file was last checked against
 docs: ""              # matching docs.reboot.dev URL, if any. When this file deliberately
                       # tightens a rule from the public docs, say how in one sentence

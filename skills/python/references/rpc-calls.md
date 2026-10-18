@@ -7,6 +7,7 @@ summary: "Writers can't call writers or transactions, even their own; caller ide
 step: servicer
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---

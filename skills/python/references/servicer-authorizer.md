@@ -7,6 +7,7 @@ summary: "Without real rules every external call is denied; identity doesn't cro
 step: auth
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: "https://docs.reboot.dev/users/authorization"
 ---

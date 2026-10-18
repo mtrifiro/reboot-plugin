@@ -7,6 +7,7 @@ summary: "Never add `__init__.py` or edit `*_rbt.py`; copy `build/templates/<fro
 step: shell
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---

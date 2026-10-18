@@ -7,6 +7,7 @@ summary: "An untyped exception surfaces as `Unknown`; declare error Models in `e
 step: api
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---

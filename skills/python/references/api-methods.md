@@ -7,6 +7,7 @@ summary: "The factory fixes the servicer's context type, and `mcp=` is required;
 step: api
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---

@@ -7,6 +7,7 @@ summary: "Brief, the house default look (a user's brand replaces it), primary vi
 step: frontend
 applies: [mcp-ui, web-app]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---

@@ -7,6 +7,7 @@ summary: "An unset `VITE_REBOOT_URL` points at Vite's origin; copy `build/templa
 step: frontend
 applies: [web-app]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---

@@ -7,6 +7,7 @@ summary: "External calls inside fire on abort; oversized transactions stall; rol
 step: servicer
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: "https://docs.reboot.dev/learn_more/side_effects/"
 ---

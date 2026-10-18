@@ -7,6 +7,7 @@ summary: "Mutations resolve to `{ response, aborted }`, never throw; `rbt genera
 step: frontend
 applies: [mcp-ui, web-app]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---

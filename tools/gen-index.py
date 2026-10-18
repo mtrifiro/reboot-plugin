@@ -62,6 +62,11 @@ def bullet(ref: Ref, host_skill: str, front_door: str | None) -> str:
     when = ref.when(front_door) if front_door else ref.fm.get("when", "")
     if when:
         return f"- {display(ref, host_skill)}: only when {when}."
+    if ref.fm.get("list") == "path":
+        # A file every build opens needs no preview in the list: the
+        # summary is read again a moment later, in the file. Set from
+        # tools/read-marks.py, for files read whole in every build.
+        return f"- {display(ref, host_skill)}."
     return f"- {display(ref, host_skill)}: {ref.summary.rstrip('.')}."
 
 

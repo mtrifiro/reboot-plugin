@@ -7,6 +7,7 @@ summary: "Concurrent or one-per-record seeding hangs or takes minutes; seed in s
 step: servicer
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---

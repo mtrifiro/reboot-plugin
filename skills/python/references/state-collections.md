@@ -7,6 +7,7 @@ summary: "Never `list[Entity]` on parents; decide if each item is its own Type, 
 step: api
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---

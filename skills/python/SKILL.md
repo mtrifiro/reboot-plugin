@@ -122,13 +122,13 @@ _Design_: until the user accepts the domain model and feature files
 (build skill, "Accept the Design"):
 
 <!-- generated:start reading-list front-door=backend-only step=api -->
-- `references/api-methods.md`: The factory fixes the servicer's context type, and `mcp=` is required; `Reader`/`Writer`/`Transaction`/`Workflow`, `factory=True`, `errors=`, `description=`.
-- `references/api-pydantic.md`: A non-zero `Field` default is rejected at import; tags, zero defaults, `API(...)` wiring, Request/Response naming.
-- `references/api-errors.md`: An untyped exception surfaces as `Unknown`; declare error Models in `errors=[...]`, raise `<Method>Aborted(...)`; raising rolls back.
-- `references/state-actor-decomposition.md`: A Type with unrelated field clusters serializes writers and grows a God `User`; split it into separate Types.
-- `references/state-collections.md`: Never `list[Entity]` on parents; decide if each item is its own Type, then `list[Sub]`, ID list or `OrderedMap`.
-- `references/state-nested-models.md`: Never a state `Model` inside another; group related fields in nested non-state `Model`s, mutated in place.
-- `references/testing-features.md`: Built-in steps match their exact spelling; who calls, `creates` / `does`, saved values, `eventually`, aborts, `@wip`, custom steps.
+- `references/api-methods.md`.
+- `references/api-pydantic.md`.
+- `references/api-errors.md`.
+- `references/state-actor-decomposition.md`.
+- `references/state-collections.md`.
+- `references/state-nested-models.md`.
+- `references/testing-features.md`.
 - `references/api-schema-evolution.md`: only when changing an API that is deployed or has persisted state.
 - `references/state-scalar-fields.md`: only when a field holds a secret, token or PII, or you want a non-zero default.
 <!-- generated:end -->
@@ -138,8 +138,8 @@ _Design_: until the user accepts the domain model and feature files
 _Prove_: building to the accepted design:
 
 <!-- generated:start reading-list front-door=backend-only step=shell -->
-- `references/lifecycle-application-entry.md`: Pass servicer classes, not instances, and register stdlib libraries; `async def main()` awaiting `Application(servicers=[...], initialize=...).run()`.
-- `references/lifecycle-project-setup.md`: Never add `__init__.py` or edit `*_rbt.py`; copy `build/templates/<front-door>/`; mypy sees `self.state` as `Any`: typed locals.
+- `references/lifecycle-application-entry.md`.
+- `references/lifecycle-project-setup.md`.
 - `references/lifecycle-rbtrc.md`: `.rbtrc` is line-based, not YAML; `--application-name` not `--name`; `--env-file` for secrets; `serve run` lines; named configs.
 - `references/lifecycle-secrets.md`: only when the app needs secrets (API keys, OAuth client secrets).
 - `references/lifecycle-dev-loop.md`: only when the dev loop misses an edit, restarts in a loop, or runs beside the test suite.
@@ -149,14 +149,14 @@ _Prove_: building to the accepted design:
 
 <!-- generated:start reading-list front-door=backend-only step=servicer -->
 - `references/lifecycle-initialize-hook.md`: Each `initialize` call runs once per app lifetime, not per boot; migrations need new aliases; failures retry forever.
-- `references/lifecycle-seeding.md`: Concurrent or one-per-record seeding hangs or takes minutes; seed in sequential batched transactions with stable per-call aliases.
-- `references/rpc-calls.md`: Writers can't call writers or transactions, even their own; caller identity doesn't travel; writer cycles deadlock; pass kwargs.
-- `references/servicer-constructor.md`: Never set initial state in `__init__`; a second call aborts `StateAlreadyConstructed`; use `Transaction(factory=True)` if it constructs others.
+- `references/lifecycle-seeding.md`.
+- `references/rpc-calls.md`.
+- `references/servicer-constructor.md`.
 - `references/servicer-reader.md`: Mutating `self.state` in a reader is silently discarded; signature must match the API; reader-to-reader calls; subscription re-runs.
-- `references/servicer-transaction.md`: External calls inside fire on abort; oversized transactions stall; rollback spans every touched actor; schedule a workflow instead.
+- `references/servicer-transaction.md`.
 - `references/servicer-writer.md`: Writers mutate one actor: no writes to others, no external calls, schedule only on self; errors roll back.
-- `references/rpc-constructor-calls.md`: Constructors aren't on `.ref(id)` and a second call aborts; call `<X>.<ctor>(context, id, ...)`; get-or-create.
-- `references/rpc-refs.md`: `self.state_id` raises, use `self.ref().state_id`; probing existence without `StateNotConstructed`; caller-supplied IDs; reserved method names.
+- `references/rpc-constructor-calls.md`.
+- `references/rpc-refs.md`.
 - `references/servicer-workflow.md`: only when you declared a `Workflow`.
 - `references/agent-pydantic-ai.md`: only when the backend calls an LLM.
 - `references/agent-tools.md`: only when an LLM agent needs tools that read or change Reboot state.
@@ -205,10 +205,10 @@ on every workflow replay (`agent-pydantic-ai.md`, read first).
 
 <!-- generated:start reading-list front-door=backend-only step=auth -->
 - `references/auth-allow-deny.md`: `allow()` to silence warnings, pass tests or mark internal methods makes them public; `deny()` blocks everyone; `return allow()`.
-- `references/auth-allow-if.md`: `is_app_internal` in `any` turns anonymous `Unauthenticated` into `PermissionDenied`; `allow_if(all=[...])` or `allow_if(any=[...])`, never both or nested; `all` short-circuits.
+- `references/auth-allow-if.md`.
 - `references/auth-built-in-predicates.md`: Token predicates alone deny servicer-to-servicer calls; `has_verified_token`, `is_app_internal`, `state_id_is_user_id` and compositions.
-- `references/servicer-authorizer.md`: Without real rules every external call is denied; identity doesn't cross servicer calls; tokenless paths; `oauth=` vs `token_verifier=`.
-- `references/auth-custom-predicates.md`: Predicates must be keyword-only with `**kwargs` and check `context.app_internal` first; per-method rules via `<Type>.Authorizer(method=rule, _default=rule)`.
+- `references/servicer-authorizer.md`.
+- `references/auth-custom-predicates.md`.
 - `references/auth-external-api-calls.md`: only when calling an external service's API as the user.
 - `references/auth-roles.md`: only when staff sign in with roles (a manager, a host, a server; editors and readers).
 - `references/stdlib-oauth-tokens.md`: only when storing a user's OAuth tokens for an external service.

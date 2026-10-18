@@ -7,6 +7,7 @@ summary: "Constructors aren't on `.ref(id)` and a second call aborts; call `<X>.
 step: servicer
 applies: [mcp-ui, web-app, backend-only]
 always: false
+list: path
 verified: 1.6.0
 docs: ""
 ---
