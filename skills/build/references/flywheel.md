@@ -19,9 +19,9 @@ docs: ""
 Every Reboot app the skills build moves through three stages, in a
 loop: **Design** (does the design say what the user means?), **Prove**
 (does the code do what the accepted design says?) and **Observe** (what
-is the running app doing, and why?). Read this when you need to know
-which stage a piece of work is in, which decision ends it, or whether a
-change goes back to Design. The evidence each decision rests on is in
+is the running app doing, and why?). Read it to know which stage a
+piece of work is in, which decision ends it, or whether a change goes
+back to Design. The evidence each decision rests on is in
 [`evidence.md`](evidence.md).
 
 ## Do this
@@ -212,8 +212,8 @@ box, no menu.
   its slice of the design is accepted, unless the user said up front to
   build on. "No answer is not acceptance."
 - Creating an object or choosing a method kind without saying so:
-  every object and every decision is said as it is made, in the user's
-  nouns, with its why.
+  every object and every decision is said in its report (the domain
+  model's, or a later feature's spec), in the user's nouns, with its why.
 - Folding a rule change into a "fix": a reworded `Rule:`, a changed
   declaration or a loosened authorizer is a Design change however small
   the diff.
@@ -233,12 +233,11 @@ box, no menu.
   (types generated in a loop), or an authorizer assigned rather than
   defined as a method, is not seen.
 - Acceptance is recorded as `design/accepted.json` (the date, a
-  fingerprint of `api/` and the feature files) beside `design/design.md`
-  (the design as accepted), `design/review.md` (its review table) and
-  `design/decisions.md` (each acceptance's decisions, reasons and the
-  user's words, appended), in the commit that holds the accepted design.
-  The reasons are what the agent wrote there: anything said only in
-  the conversation is lost with it.
+  fingerprint of `api/` and the feature files) beside `design/design.md`,
+  `design/review.md` and `design/decisions.md`, in the commit that holds
+  the accepted design (`build`, Step 2, item 5). The reasons are what
+  the agent wrote there: anything said only in the conversation is lost
+  with it.
 - Observe today is stored state only: no per-request traces.
 
 ## Scales as

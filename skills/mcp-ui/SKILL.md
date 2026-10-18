@@ -7,21 +7,16 @@ allowed-tools: Bash, Read, Write, Glob, Grep, Edit
 
 # mcp-ui: Build Reboot MCP UIs
 
-> **Version notices:** if `rbt` reports a version mismatch or a newer
-> Reboot, follow the [upgrade skill](../upgrade/SKILL.md).
-
 An MCP UI is one of a Reboot app's two **front doors** (the ways people
 reach its backend; [`app` skill](../app/SKILL.md)): tools and views
 inside an AI chat app such as Claude or ChatGPT.
 
-**Follow [`../build/SKILL.md`](../build/SKILL.md)** (design phase, state
-model assessment, build steps, update flow). This skill holds the MCP UI
-differences: the `User`-type front door, `mcp=`, `UI()`, `oauth=`
-provider selection, example prompts, nested `frontend/mcp/<name>/`
-bundles, the setup wizard and MCPJam, and each step's Reboot guides.
-A dual-frontend app (MCP plus a browser SPA, one backend) also loads the
-[`web-app` skill](../web-app/SKILL.md); see the
-[`app` skill](../app/SKILL.md) for what they share.
+**Follow [`../build/SKILL.md`](../build/SKILL.md)**, its Update Flow
+for a change to an existing app; this skill holds the MCP UI
+differences and each step's Reboot guides. A dual-frontend
+app (MCP plus a browser SPA, one backend) also loads the
+[`web-app` skill](../web-app/SKILL.md); the [`app` skill](../app/SKILL.md)
+says what they share.
 
 Install: `curl -fsSL https://reboot.dev/install.sh | bash`, then
 restart the agent.
@@ -54,12 +49,13 @@ restart the agent.
 entity's `Type` with `request=None`; only UIs about the user as a whole
 go on `User`. The most common scaffolding mistake is a per-entity UI on
 `User` with the ID in a `request=<Model>` field
-(`references/api-method-types.md`, "Where a `UI()` goes"). The second is `User`
-accreting unrelated concerns (auth/session, persona, background-engine
-config, a UI cache): writers on one actor serialize, so a login contends
-with a persona edit, split each into its own `Type`
-(`python/references/state-actor-decomposition.md`). The `UserServicer`
-+ `<X>.create(context)` pattern: `references/servicer-patterns.md`.
+(`references/api-method-types.md`, "Where a `UI()` goes"). The second
+is `User` accreting unrelated concerns: it holds identity and IDs;
+auth, persona, engine config and caches are their own Types, since
+writers on one actor serialize (build, State Model Assessment 2;
+`python/references/state-actor-decomposition.md`).
+The `UserServicer` + `<X>.create(context)` pattern:
+`references/servicer-patterns.md`.
 
 ### Tool Exposure: `mcp=`
 
@@ -70,10 +66,9 @@ Every method declares its exposure explicitly, all in the API file (no
   should call, `User` methods included.
 - **`mcp=None`** hidden from the AI (human-only actions, or to cut
   context bloat).
-- **`Tool(name="...", title="...")`** its only fields in 1.6.0. No
-  MCP annotations (`readOnlyHint`, …), so hosts such as Claude ask
-  permission before every call, `Reader`s included; "Always allow" is
-  per tool, with no app-side workaround.
+- **`Tool(name="...", title="...")`** its only fields in 1.6.0; no MCP
+  annotations, so hosts such as Claude ask permission before every
+  call, `Reader`s included (`references/api-method-types.md`, Limits).
 
 ### `UI()` and the Method Types
 
@@ -131,13 +126,12 @@ the root-page wizard offers a fresh user.
 ### Setup Wizard and MCPJam
 
 Hand off the **setup wizard at the backend root
-(`http://localhost:<port>`, the `dev run --port=` in `.rbtrc`)**, not the `/mcp` URL: it connects an MCP
-client (Claude, ChatGPT, MCPJam, …) and completes OAuth. Surface and open
-it once at first startup, as the `run` skill directs. Never start the
-MCPJam inspector at startup: the wizard launches it, or the `run` skill
-when the user asks. Bare
-`rbt dev run` / `npm run dev` print only the API/MCP/inspect URLs, not
-the wizard.
+(`http://localhost:<port>`, the `dev run --port=` in `.rbtrc`)**, not
+the `/mcp` URL: it connects an MCP client and completes OAuth. Tell the
+user its URL and open it once at first startup (`run` skill, Step 5);
+never start the MCPJam inspector at startup: the wizard launches it, or
+the `run` skill when the user asks. Bare `rbt dev run` /
+`npm run dev` print only the API/MCP/inspect URLs, not the wizard.
 
 ## Project Structure
 

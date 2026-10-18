@@ -7,21 +7,18 @@ allowed-tools: Bash, Read, Write, Glob, Grep, Edit
 
 # web-app: Build Reboot Web Apps
 
-> **Version notices:** if `rbt` reports a version mismatch or a newer
-> Reboot, follow the [upgrade skill](../upgrade/SKILL.md).
-
 A web app is one of a Reboot app's two **front doors** (the ways people
 reach its backend; [`app` skill](../app/SKILL.md)): a website in a
 browser.
 
-**Follow [`../build/SKILL.md`](../build/SKILL.md)** (design phase, state
-model assessment, build steps, update flow). This skill holds the Web
-App differences: a plain React SPA in a top-level `web/` Vite shell at a
+**Follow [`../build/SKILL.md`](../build/SKILL.md)**, its Update Flow
+for a change to an existing app; this skill holds the Web App
+differences (a plain React SPA in a top-level `web/` Vite shell at a
 normal URL, `VITE_REBOOT_URL`, `<RebootClientProvider>`, browser
-sign-in, `allowed_origins`, and each step's Reboot guides. A
-dual-frontend app (browser SPA plus MCP front door, one backend) also
-loads the [`mcp-ui` skill](../mcp-ui/SKILL.md) for `mcp=Tool()`, `UI()`
-and MCPJam; see the [`app` skill](../app/SKILL.md) for what they share.
+sign-in, `allowed_origins`) and each step's Reboot guides. A dual-frontend
+app (browser SPA plus MCP front door, one backend) also loads the
+[`mcp-ui` skill](../mcp-ui/SKILL.md); the [`app` skill](../app/SKILL.md)
+says what they share.
 
 ## When to Use
 
@@ -42,7 +39,7 @@ The backend is identical; the deltas are on the frontend:
 | UI shape     | `UI()` methods → artifacts embedded in the MCP host.     | A normal SPA at `web/` opened at a URL.                                                   |
 | Vite config  | Special: nested `dist/mcp/<ui-name>/index.html`.        | Stock single-page Vite output; no `viteSingleFile`, no nested-output override.            |
 | Manual check | MCPJam inspector, from the setup wizard.                 | The browser; scenarios drive it through Playwright (`python/references/testing-web-app.md`). |
-| `User` type  | Required: the MCP entry point.                          | Required too: it owns per-user state and keeps the backend ready for an MCP UI.          |
+| `User` type  | Required: the MCP entry point.                          | Required: it owns per-user state and keeps the backend MCP-ready.                        |
 
 ## Auth in Web Apps
 
@@ -54,11 +51,11 @@ Identity, rules-before-tests, the production provider and
   `rbt_session` cookie set by `/__/oauth/finish` and read as a bearer on
   every RPC, so servicers see only `context.auth.user_id` (as in MCP).
   `Development()` signs in at `/__/oauth/start`.
-- **Safari and WKWebView can't sign in locally over plain http:** the
-  sign-in cookies are `Secure` and WebKit doesn't exempt
-  `http://localhost`, so the flow ends on
-  `Missing pending-flow cookie. The sign-in flow may have expired`.
-  Retrying doesn't help; sign in locally from another browser.
+- **Safari and WKWebView can't sign in locally over plain http** (the
+  sign-in cookies are `Secure`, which WebKit doesn't exempt for
+  `http://localhost`): the flow ends on
+  `Missing pending-flow cookie. The sign-in flow may have expired`,
+  retrying doesn't help; sign in locally from another browser.
 
 ```python
 from reboot.aio.applications import Application
