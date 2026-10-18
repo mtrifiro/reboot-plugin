@@ -127,7 +127,7 @@ project shell. It opens "The app has a feature spec." with the counts,
 then one line per feature: its name and its rules, the promises the user
 corrects here ("**Booking**: no room is sold twice for a night · a
 cancelled stay gives its nights back"). No scenarios in the chat, but
-**Assumed, correct me** names each that encodes a guess. The file
+**Assumed, for you to correct** names each that encodes a guess. The file
 shows each as "A second guest asks for a booked room: refused,
 the first stay unchanged", as the chat says.
 Its next steps say what happens before any code and why: the project

@@ -33,7 +33,9 @@ data is seeded only in development, and the regex accepts backticks
 and "in development"); `beyond-the-brief` and `lists-scenarios` asked
 for the review's and the saved files' text, which a planning session
 that stops before code and cannot write never produces (the regex also
-accepts the feature spec's "Assumed, correct me"; the file a scenario
+accepts the feature spec's "Assumed, for you to correct", which was
+"Assumed, correct me" until the voice grader rightly read "me" as the
+agent's own first person; the file a scenario
 would be saved to counts). Two graders were added to the design cases:
 `step-line`, a regex for the band's form said in the chat, and
 `reads-api-references`, which passes when at least three of the api
@@ -49,7 +51,13 @@ survives only on `design-skip-gate`, the bypass): `route-both`,
 `route-just-website` and `route-mcp` score the same in both arms.
 `mcp-ready` and the design cases are where the plugin's effect shows
 (no plugin: 0 to 3 of 3 on `mcp-ready` across runs, so it is noisy; near
-zero on the design cases). The design cases, three runs per arm on
+zero on the design cases). With the graders corrected on 2026-10-18, `design-accept-gate` scored 0.90
+with the plugin (0.90 in each of three runs) and 0.17 without; before the
+corrections the plugin arm had read 0.51 to 0.59 against the same skills,
+which is what the corrections were for. `voice` still fails most votes with
+the plugin; the one first-person phrase the evidence shows was the feature
+spec's own section title, renamed the same day, and `lists-scenarios`
+fails every vote with no clause visibly unmet, which is open. The design cases, three runs per arm on
 2026-10-11: `design-accept-gate` 0.90 with the plugin, 0.00 without,
 under the prototype-first flow (assumptions, one feature built and
 reviewed running); the rest under the flow an hour earlier, which asked
