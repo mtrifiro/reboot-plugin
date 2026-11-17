@@ -1,7 +1,7 @@
 {
   "name": "reboot-progress",
-  "version": "0.3.5",
-  "description": "A band above the prompt: what Claude is working on, the Reboot build's progress, dashboard and app buttons, how far a test run or a deploy is, and toasts when the app or the dashboard starts or stops",
+  "version": "0.4.0",
+  "description": "A band above the prompt: what Claude is working on, dashboard, app and API buttons with why the API is down, how far a test run or a deploy is, and toasts when the API or the dashboard starts or stops",
   "types": "./types/index.d.ts",
   "author": {
     "name": "Reboot",

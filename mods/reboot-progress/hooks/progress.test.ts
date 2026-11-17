@@ -1,110 +1,24 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import {
-  advanceTask,
   appLinks,
-  asTask,
   backendPort,
   dashboardPort,
-  beginTask,
-  commandKind,
-  describeTask,
-  finishTurn,
-  lineStage,
   listeningPorts,
   API_START_MS,
   apiTrouble,
   devRunState,
   isDevRunning,
+  isRebootCommand,
+  isRebootSkill,
   parentsIn,
   projectPorts,
   vitePortOf,
   observe,
-  skillKind,
-  skillRead,
-  stepOf,
-  taskAfterPrompt,
   STOP_POLLS,
   UNWATCHED,
 } from './progress'
 import type { Watch } from './progress'
-import type { Task, TaskKind } from './progress'
-
-const at = (kind: TaskKind, step: number, extra: Partial<Task> = {}): Task => ({
-  kind,
-  step,
-  isDone: false,
-  ...extra,
-})
-
-const P = '/work/todo-list'
-const write = (path: string, text = '') => stepOf({ tool: 'Write', file_path: `${P}/${path}`, text })
-const bash = (command: string) => stepOf({ tool: 'Bash', command })
-
-describe('lineStage', () => {
-  const planning = { step: 0, isDone: false }
-  const backend = { step: 3, isDone: false }
-
-  test("a test run is Prove, even while the task is still at Planning", () => {
-    expect(lineStage(planning, { isDeploying: false, isTestLine: true })).toBe('Prove')
-  })
-
-  test('without a task under way, a test run has no stage', () => {
-    expect(lineStage(null, { isDeploying: false, isTestLine: true })).toBe(null)
-    expect(lineStage({ step: 0, isDone: true }, { isDeploying: false, isTestLine: true })).toBe(null)
-  })
-
-  test("otherwise the task's own stage, and none without a task under way", () => {
-    expect(lineStage(planning, { isDeploying: false, isTestLine: false })).toBe('Design')
-    expect(lineStage(backend, { isDeploying: false, isTestLine: false })).toBe('Prove')
-    expect(lineStage({ step: 3, isDone: true }, { isDeploying: false, isTestLine: false })).toBe(null)
-    expect(lineStage(null, { isDeploying: false, isTestLine: false })).toBe(null)
-  })
-
-  test("a first build is Design through its screens, the prototype the user reviews", () => {
-    const at = (step: number) => lineStage({ step, isDone: false, kind: 'build' }, { isDeploying: false, isTestLine: false })
-    expect([at(2), at(3), at(4), at(5)]).toEqual(['Design', 'Design', 'Design', 'Design'])
-    expect([at(6), at(7)]).toEqual(['Prove', 'Prove'])
-    expect(lineStage({ step: 3, isDone: false, kind: 'feature' }, { isDeploying: false, isTestLine: false })).toBe('Prove')
-  })
-
-  test('a deploy is Promote, over everything else', () => {
-    expect(lineStage(planning, { isDeploying: true, isTestLine: true })).toBe('Promote')
-  })
-})
-
-describe('stepOf', () => {
-  test('build skills open the Design step', () => {
-    expect(stepOf({ tool: 'Skill', skill: 'reboot:build' })).toBe(0)
-    expect(stepOf({ tool: 'Skill', skill: 'reboot:web-app' })).toBe(0)
-    expect(stepOf({ tool: 'Skill', skill: 'reboot:run' })).toBe(null)
-  })
-
-  test('paths map to the build steps', () => {
-    expect(write('api/todo_list/v1/todo_list.py')).toBe(1)
-    expect(write('backend/src/main.py')).toBe(2)
-    expect(write('backend/src/servicers/todo_list.py', 'async def add(self): ...')).toBe(3)
-    expect(write('backend/src/servicers/todo_list.py', 'def authorizer(self):')).toBe(4)
-    expect(write('frontend/mcp/board/App.tsx')).toBe(5)
-    expect(write('web/src/pages/Home.tsx')).toBe(5)
-    expect(write('tests/todo_list_test.py')).toBe(6)
-    // The spec, written right after Planning, is not Tests.
-    expect(write('tests/add.feature')).toBe(null)
-  })
-
-  test('generated code is not evidence', () => {
-    expect(write('backend/api/todo_list/v1/todo_list_rbt.py')).toBe(null)
-    expect(write('frontend/api/todo_list/v1/todo_list_rbt_react.ts')).toBe(null)
-    expect(write('web/src/api/todo_list/v1/todo_list_rbt_web.ts')).toBe(null)
-  })
-
-  test('commands map to the build steps', () => {
-    expect(bash('uv run rbt generate')).toBe(2)
-    expect(bash('uv run pytest tests')).toBe(6)
-    expect(bash('uv run rbt dev run --no-chaos')).toBe(7)
-    expect(bash('ls')).toBe(null)
-  })
-})
 
 describe('links', () => {
   const ports = (...p: number[]) => new Set(p)
@@ -278,101 +192,17 @@ describe('ports', () => {
   })
 })
 
-describe('what starts a task', () => {
-  test('skills and typed slash commands name a kind', () => {
-    expect(skillKind('reboot:app')).toBe('build')
-    expect(skillKind('reboot:web-app')).toBe('build')
-    expect(skillKind('reboot:feature')).toBe('feature')
-    expect(skillKind('reboot:run')).toBe(null)
-    expect(commandKind('/reboot:app build a user friendly interface to Google Analytics')).toBe('build')
-    expect(commandKind('  /reboot:feature add transfers')).toBe('feature')
-    expect(commandKind('/reboot:run')).toBe(null)
-    expect(commandKind('/app build it')).toBe(null)
-    expect(commandKind('please /reboot:app')).toBe(null)
-  })
-
-  test("a Reboot skill's SKILL.md, read, names the skill", () => {
-    expect(skillRead('/u/.claude/plugins/cache/reboot-plugin/reboot/0.4.1/skills/build/SKILL.md')).toBe('build')
-    expect(skillRead('/u/projects/reboot-plugin/skills/web-app/SKILL.md')).toBe('web-app')
-    expect(skillKind(skillRead('/u/projects/reboot-plugin/skills/feature/SKILL.md')!)).toBe('feature')
-    // Another plugin's skill, a reference beside a skill, or a skill's other file: none.
-    expect(skillRead('/u/.claude/plugins/cache/other/skills/build/SKILL.md')).toBe(null)
-    expect(skillRead('/u/projects/reboot-plugin/skills/build/references/flywheel.md')).toBe(null)
-    expect(skillRead('/u/projects/reboot-plugin/skills/build/SKILL.md.bak')).toBe(null)
-  })
-
-  test('a skill starts a task unless one is under way in this session', () => {
-    expect(beginTask(null, 'build')).toEqual(at('build', 0))
-    // The build flow calls the feature skill for its spec: still the build.
-    expect(beginTask(at('build', 1), 'feature')).toEqual(at('build', 1))
-    expect(beginTask(at('build', 7, { isDone: true }), 'feature')).toEqual(at('feature', 0))
-    expect(beginTask(at('build', 6, { isRestored: true }), 'build')).toEqual(at('build', 0))
-  })
-
-  test('a prompt for new work starts a task; a follow-up keeps it', () => {
-    const building = at('build', 3)
-    expect(taskAfterPrompt(building, 'same')).toBe(building)
-    expect(taskAfterPrompt(building, null)).toBe(building)
-    // "yes, build it" read as new work of the same kind: keep the build.
-    expect(taskAfterPrompt(building, 'build')).toBe(building)
-    // A different kind of work: a new task.
-    expect(taskAfterPrompt(building, 'fix')).toEqual(at('fix', 0))
-    // A finished task stays, Done, through follow-ups ("continue").
-    const done = at('feature', 6, { isDone: true })
-    expect(taskAfterPrompt(done, 'same')).toBe(done)
-    // After a finished task, or with none, new work of any kind starts one.
-    expect(taskAfterPrompt(at('feature', 6, { isDone: true }), 'feature')).toEqual(at('feature', 0))
-    expect(taskAfterPrompt(null, 'feature')).toEqual(at('feature', 0))
-  })
-
-  test('the current task is described for the summary', () => {
-    expect(describeTask(null)).toBe('none')
-    expect(describeTask(at('fix', 3))).toBe('fixing a bug, at the backend step')
-    expect(describeTask(at('build', 7, { isDone: true }))).toBe('none')
-  })
-})
-
-describe('how a task moves', () => {
-  test('evidence moves a task forward only, and starts none', () => {
-    expect(advanceTask(at('build', 4), 2)).toEqual(at('build', 4))
-    expect(advanceTask(at('build', 1), 3)).toEqual(at('build', 3))
-    expect(advanceTask(null, 3)).toBe(null)
-    expect(advanceTask(at('build', 7, { isDone: true }), 3)).toEqual(at('build', 7, { isDone: true }))
-  })
-
-  test("a build's tests count once the backend exists, Launch once the screens do", () => {
-    // The spec's test module, or the @wip spec run, right after planning.
-    expect(advanceTask(at('build', 1), 6)).toEqual(at('build', 1))
-    expect(advanceTask(at('build', 3), 6)).toEqual(at('build', 6))
-    // The servers started mid-build to check the backend.
-    expect(advanceTask(at('build', 3), 7)).toEqual(at('build', 3))
-    expect(advanceTask(at('build', 5), 7)).toEqual(at('build', 7))
-  })
-
-  test("a feature or fix tests once it changed code, and Launch after its tests", () => {
-    expect(advanceTask(at('fix', 0), 6)).toEqual(at('fix', 0))
-    expect(advanceTask(at('fix', 3), 6)).toEqual(at('fix', 6))
-    expect(advanceTask(at('feature', 5), 7)).toEqual(at('feature', 5))
-    expect(advanceTask(at('feature', 6), 7)).toEqual(at('feature', 7))
-  })
-
-  test('a task restored from an earlier session takes the first evidence as true', () => {
-    expect(advanceTask(at('build', 6, { isRestored: true }), 5)).toEqual(at('build', 5))
-  })
-
-  test('a turn that ends at the last step finishes the task', () => {
-    expect(finishTurn(at('build', 7))).toEqual(at('build', 7, { isDone: true }))
-    expect(finishTurn(at('build', 6))).toEqual(at('build', 6))
-    expect(finishTurn(at('fix', 6))).toEqual(at('fix', 6, { isDone: true }))
-    expect(finishTurn(at('feature', 5))).toEqual(at('feature', 5))
-    expect(finishTurn(null)).toBe(null)
-  })
-
-  test('a stored task is restored; one stored before kinds is a build', () => {
-    expect(asTask({ kind: 'fix', step: 3, isDone: false })).toEqual(at('fix', 3))
-    expect(asTask({ step: 2, isDone: false })).toEqual(at('build', 2))
-    expect(asTask({ step: 99, isDone: false })).toBe(null)
-    expect(asTask('nonsense')).toBe(null)
+describe('what puts Reboot work in view', () => {
+  test("any of the Reboot plugin's skills, and a typed /reboot: command", () => {
+    expect(isRebootSkill('reboot:app')).toBe(true)
+    expect(isRebootSkill('reboot:look')).toBe(true)
+    expect(isRebootSkill('app')).toBe(false)
+    expect(isRebootSkill('other:app')).toBe(false)
+    expect(isRebootCommand('/reboot:app build a user friendly interface to Google Analytics')).toBe(true)
+    expect(isRebootCommand('  /reboot:feature add transfers')).toBe(true)
+    expect(isRebootCommand('/reboot:run')).toBe(true)
+    expect(isRebootCommand('/app build it')).toBe(false)
+    expect(isRebootCommand('please /reboot:app')).toBe(false)
   })
 })
 

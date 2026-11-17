@@ -4,31 +4,18 @@
 
 import type { Activity, TestRun } from '../types'
 import { elapsed } from './deploy'
-import type { Decision } from './progress'
 
 /**
  * What one text says, as the model reads it: what is being done now (null
- * when the text only explains or plans, so Now stays), what it says was
- * just finished (null when it says nothing is), and for a request whether
- * it starts new work (null when the reply doesn't say).
+ * when the text only explains or plans, so Now stays), and what it says was
+ * just finished (null when it says nothing is).
  */
-export type Summary = { now: string | null; done: string | null; decision: Decision | null }
+export type Summary = { now: string | null; done: string | null }
 
 export const WAITING = 'Idle'
 
 /** Now between turns while a test run the turn started is still going. */
 export const TESTING = 'Waiting for the tests to finish'
-
-/**
- * The build's own step line, `reboot-now Writing the servicers`, as the
- * band's Now, or null for any other command. The build sends its step lines
- * here rather than to the chat, which hears only its reports.
- */
-export function stepLine(command: string): string | null {
-  const m = command.match(/(?:^|&&\s*|;\s*)(?:\S*\/)?reboot-now\s+([^;&|<>\n]+?)\s*(?:$|[;&|<>\n])/)
-  const line = m?.[1]?.replace(/^(["'])(.*)\1$/, '$2').trim()
-  return line ? line.slice(0, 200) : null
-}
 
 /**
  * How far a test run's output says it is: pytest's `[ 42%]` (or
@@ -114,23 +101,15 @@ export function textOf(content: unknown): string {
 export const isWorthSummarizing = (text: string): boolean => text.length >= 40
 
 /**
- * The prompt for one summary. A request also asks whether it starts new
- * work, judged against `current`, the work under way in a few words, and
- * `lastReply`, the assistant's message it answers: a bare "2" or "do it"
- * means nothing without the list or proposal before it.
+ * The prompt for one summary. A request carries `lastReply`, the
+ * assistant's message it answers: a bare "2" or "do it" means nothing
+ * without the list or proposal before it.
  */
-export const summaryPrompt = (
-  text: string,
-  kind: 'narration' | 'request',
-  current = 'none',
-  lastReply = '',
-): string =>
+export const summaryPrompt = (text: string, kind: 'narration' | 'request', lastReply = ''): string =>
   (kind === 'narration'
     ? 'Below is what a coding assistant just told the user while building their app.'
     : 'Below is what a user just asked a coding assistant to do.') +
-  ' Reply with exactly ' +
-  (kind === 'request' ? 'three' : 'two') +
-  ' lines and nothing else:\n' +
+  ' Reply with exactly two lines and nothing else:\n' +
   (kind === 'request'
     ? 'NOW: one sentence, 10 to 25 words, starting with a verb ending in -ing, on what the ' +
       'assistant now starts on for this request (for a question, what it is looking ' +
@@ -141,14 +120,6 @@ export const summaryPrompt = (
   'tense; or NONE. A proposal, design or result the text hands the user to review counts ' +
   'as finished ("Drafted the design for your review"). Never planned, upcoming or ' +
   'ongoing work.\n' +
-  (kind === 'request'
-    ? 'TASK: whether this request starts new work: NEW BUILD (a whole new app), NEW ' +
-      'FEATURE (a new capability, or a change to one, in an existing app), NEW FIX (fixing ' +
-      'something that is broken), or SAME (a follow-up, an answer, an approval or a small ' +
-      `tweak within the current work). The current work: ${current}. A request that ` +
-      'picks or approves new work the assistant proposed ("2", "do it", "yes, build ' +
-      'that") starts that work; asking for ideas, suggestions or options does not.\n'
-    : '') +
   '\n' +
   'NOW is for the developer watching the build: name the concrete things the work ' +
   'touches, by their real names from the text: state types, their methods and fields, ' +
@@ -176,18 +147,8 @@ const cleanLine = (line: string, max = 60) =>
 /** How long Now may run: one descriptive sentence, wrapping onto a second line. */
 export const NOW_MAX = 200
 
-/** A TASK line's answer. */
-function decisionOf(raw: string | undefined): Decision | null {
-  const t = (raw ?? '').toUpperCase()
-  if (/\bSAME\b/.test(t)) return 'same'
-  if (/\bBUILD\b/.test(t)) return 'build'
-  if (/\bFEATURE\b/.test(t)) return 'feature'
-  if (/\bFIX\b/.test(t)) return 'fix'
-  return null
-}
-
 /**
- * The summary in a `NOW:` / `DONE:` (/ `TASK:`) reply. The model sometimes
+ * The summary in a `NOW:` / `DONE:` reply. The model sometimes
  * drops the labels: then the first line is Now and the second Done. null
  * when there is no Now.
  */
@@ -195,7 +156,7 @@ export function parseSummary(reply: string): Summary | null {
   const lines = reply.split('\n').map(l => l.trim()).filter(l => l.length > 0)
   const labeled = (label: string) =>
     lines.find(l => l.toUpperCase().startsWith(`${label}:`))?.slice(label.length + 1)
-  const nowText = labeled('NOW') ?? (lines.some(l => /^(DONE|TASK):/i.test(l)) ? undefined : lines[0])
+  const nowText = labeled('NOW') ?? (lines.some(l => /^DONE:/i.test(l)) ? undefined : lines[0])
   if (nowText === undefined) return null
   const doneText = labeled('DONE') ?? (labeled('NOW') === undefined ? lines[1] : undefined)
   const phrase = (raw: string | undefined, max?: number) => {
@@ -206,7 +167,6 @@ export function parseSummary(reply: string): Summary | null {
   return {
     now: phrase(nowText, NOW_MAX),
     done: phrase(doneText),
-    decision: decisionOf(labeled('TASK')),
   }
 }
 

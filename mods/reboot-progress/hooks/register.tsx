@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { Build, Deploy } from '../types'
+import type { Deploy } from '../types'
 import {
   advanceDeploy,
   afterOutput,
@@ -17,7 +17,6 @@ import {
   isRunning,
   isShown,
   isUp,
-  ledgerUrls,
   outcomeOf,
   probeTarget,
   seenIn,
@@ -25,50 +24,32 @@ import {
 } from './deploy'
 import type { LinkProbe } from './deploy'
 import { REBOOT_LOGO } from './logo'
-import { SUITE_FILE, type History, isSuiteShown, parseSuite, remember, settle, suiteLine, suiteStatus } from './suite'
-import { STARTING, WAITING, endTurn, fallback, isWorthSummarizing, parseSummary, startTask, stepLine, summaryPrompt, isTesting, testCommand, testLine, testProgress, testStatus, textOf } from './activity'
+import { STARTING, WAITING, endTurn, fallback, isWorthSummarizing, parseSummary, startTask, summaryPrompt, isTesting, testCommand, testLine, testProgress, testStatus, textOf } from './activity'
 import type { Summary } from './activity'
 import {
-  RUN,
-  advanceTask,
   appLinks,
-  asTask,
   backendPort,
   dashboardPort,
-  beginTask,
-  commandKind,
-  describeTask,
   apiTrouble,
   isDevRunning,
+  isRebootCommand,
+  isRebootSkill,
   parentsIn,
   projectPorts,
   vitePortOf,
-  finishTurn,
-  finishedToast,
-  isReviewTable,
   observe,
-  skillKind,
-  skillRead,
-  lineStage,
-  taskAfterPrompt,
-  stepOf,
-  storeKey,
   UNWATCHED,
 } from './progress'
-import type { Call, Health, Links, Watch } from './progress'
+import type { Health, Links, Watch } from './progress'
 
-const build = atom({ plugin: 'reboot-progress', key: 'build' } as const, null)
+// Reboot work is in view: a Reboot skill ran or a /reboot: command was typed,
+// so the band shows before the project's .rbtrc exists.
+const rebootWork = atom({ plugin: 'reboot-progress', key: 'isRebootWork' } as const, false)
 const isHidden = atom({ plugin: 'reboot-progress', key: 'isHidden' } as const, false)
 const root = atom({ plugin: 'reboot-progress', key: 'root' } as const, null)
 const deploy = atom({ plugin: 'reboot-progress', key: 'deploy' } as const, null)
 const clock = atom({ plugin: 'reboot-progress', key: 'clock' } as const, 0)
-const suite = atom({ plugin: 'reboot-progress', key: 'suite' } as const, null)
-const lastEdit = atom({ plugin: 'reboot-progress', key: 'lastEditAt' } as const, 0)
 const awaitingTests = atom({ plugin: 'reboot-progress', key: 'isAwaitingTests' } as const, false)
-// The design review is on screen and the build waits for the person to
-// accept it: set when the narration shows the review table, cleared by
-// their next prompt.
-const awaitingAcceptance = atom({ plugin: 'reboot-progress', key: 'isAwaitingAcceptance' } as const, false)
 const testRun = atom({ plugin: 'reboot-progress', key: 'testRun' } as const, null)
 // The session's, not the module's: a reload mid-turn must not end the turn.
 const turnActive = atom({ plugin: 'reboot-progress', key: 'isTurnActive' } as const, false)
@@ -114,12 +95,12 @@ async function findProject($: EngineInterface): Promise<string | null> {
 
 /**
  * Whether the band has anything to do with this session: a Reboot project
- * at hand, or a task, deploy or link already in view. In any other
+ * at hand, Reboot work, a deploy or a link already in view. In any other
  * repository it draws nothing and asks for no summaries. A project found
  * from the working directory is remembered as the root.
  */
 async function isEngaged($: EngineInterface, find = true): Promise<boolean> {
-  if ((await read($, root)) !== null || (await read($, build)) !== null || (await read($, deploy)) !== null) return true
+  if ((await read($, root)) !== null || (await read($, rebootWork)) || (await read($, deploy)) !== null) return true
   const to = await read($, links)
   if (to.dashboard !== null || to.app !== null || to.api !== null) return true
   if (!find) return false
@@ -190,22 +171,6 @@ async function health(
   }
 }
 
-/** The call's fields the classifier reads, or null for other tools. */
-function callOf(e: { tool: string } & Record<string, unknown>): Call | null {
-  if (e.tool === 'Skill' && typeof e.skill === 'string') return { tool: 'Skill', skill: e.skill }
-  // A Reboot skill's SKILL.md, read, loads it as the Skill call would.
-  const loaded = e.tool === 'Read' && typeof e.file_path === 'string' ? skillRead(e.file_path) : null
-  if (loaded !== null) return { tool: 'Skill', skill: loaded }
-  if (e.tool === 'Bash' && typeof e.command === 'string') return { tool: 'Bash', command: e.command }
-  if ((e.tool === 'Write' || e.tool === 'Edit') && typeof e.file_path === 'string') {
-    const text = e.tool === 'Write' ? e.content : e.new_string
-
-    return { tool: e.tool, file_path: e.file_path, text: typeof text === 'string' ? text : '' }
-  }
-
-  return null
-}
-
 // The module's own; a reload starts them over.
 let appWatch: Watch = UNWATCHED
 let dashboardWatch: Watch = UNWATCHED
@@ -213,7 +178,7 @@ let dashboardWatch: Watch = UNWATCHED
 let unservedSince: number | null = null
 let isPolling = false
 let restoredRoot: string | null = null
-let restoreFailures = 0 // rejected store reads while restoring the project's build
+let restoreFailures = 0 // rejected store reads while restoring the project's deploy
 let deployOutput: string | null = null // where a deploy sent to the background writes its output
 let latestSummary = 0 // the newest summary asked for; older replies are dropped
 let lastReply = '' // the model's latest main-thread text, which the next prompt answers
@@ -228,23 +193,14 @@ async function showTask($: EngineInterface, task: Summary) {
   )
 }
 
-/**
- * Summarizes `text` with Sonnet in the background, newest wins. A request's
- * summary also says whether it starts new work, which moves the bar to a new
- * task; `decides` is false when a typed slash command already started one.
- */
-async function summarize(
-  $: EngineInterface,
-  text: string,
-  kind: 'narration' | 'request',
-  decides = kind === 'request',
-) {
+/** Summarizes `text` with Sonnet in the background, newest wins. */
+async function summarize($: EngineInterface, text: string, kind: 'narration' | 'request') {
   const id = ++latestSummary
   let task: Summary | null = null
   try {
     const reply = await $.model.complete({
       model: 'sonnet',
-      prompt: summaryPrompt(text, kind, describeTask(await read($, build)), lastReply),
+      prompt: summaryPrompt(text, kind, lastReply),
       maxTokens: 80,
       timeoutMs: 15000,
     })
@@ -252,14 +208,8 @@ async function summarize(
   } catch {
     task = null
   }
-  // The decision stands even when a newer summary replaces this one's text.
-  if (decides && task?.decision) {
-    const b = await read($, build)
-    const after = taskAfterPrompt(b, task.decision)
-    if (after !== b) await saveBuild($, after)
-  }
   if (id !== latestSummary) return
-  const seen = task ?? { now: fallback(text), done: null, decision: null }
+  const seen = task ?? { now: fallback(text), done: null }
   // A request says what to do, never what is done.
   await showTask($, kind === 'request' ? { ...seen, done: null } : seen)
 }
@@ -307,31 +257,15 @@ async function openUrl($: EngineInterface, url: string) {
   }
 }
 
-/** Sets the session's build and keeps it for the project across sessions. */
-async function saveBuild($: EngineInterface, b: Build | null) {
-  await update($, build, () => b)
-  // Keeping it for later sessions is a nicety; never let it cost the band.
-  try {
-    const dir = (await read($, root)) ?? (await findProject($))
-    if (!dir) return
-    if (b === null) await $.store.delete(storeKey(dir))
-    else await $.store.set(storeKey(dir), b)
-  } catch {
-    return
-  }
-}
-
 /**
- * Once per project: a session that finds one picks up its stored build. A
- * store that rejects the reads is asked once more, at the next poll.
+ * Once per project: a session that finds one picks up its last deploy's
+ * addresses. A store that rejects the read is asked once more, at the next poll.
  */
-async function restoreBuild($: EngineInterface, dir: string) {
+async function restoreDeploy($: EngineInterface, dir: string) {
   if (restoredRoot === dir) return
   let urls: Partial<Deploy> | null
-  let kept: unknown
   try {
     urls = (await $.store.get(deployKey(dir))) as Partial<Deploy> | null
-    kept = await $.store.get(storeKey(dir))
   } catch {
     if (++restoreFailures > 1) restoredRoot = dir
     return
@@ -341,10 +275,6 @@ async function restoreBuild($: EngineInterface, dir: string) {
     const was = { ...beginDeploy('deployed', 0, null), apiUrl: urls.apiUrl ?? null, siteUrl: urls.siteUrl ?? null }
     await update($, deploy, () => was)
   }
-  if ((await read($, build)) !== null) return
-  const stored = asTask(kept)
-  // A finished task comes back as it was: Done until new work starts.
-  if (stored) await update($, build, () => (stored.isDone ? stored : { ...stored, isRestored: true }))
 }
 
 /** Sets the deploy and keeps its URLs for the project across sessions. */
@@ -363,14 +293,13 @@ async function saveDeploy($: EngineInterface, d: Deploy | null) {
 
 /**
  * Which deployed links the band shows: of the deploy the band followed (or
- * restored) and the project's ledger, the Cloud and Site addresses that
- * answer when checked, every LINK_CHECK_MS. A link that never answers is
+ * restored), the Cloud and Site addresses that answer when checked, every
+ * LINK_CHECK_MS. A link that never answers is
  * forgotten (a stored address from a log or a test, not a deploy).
  */
-async function checkLinks($: EngineInterface, dir: string | null) {
+async function checkLinks($: EngineInterface) {
   const now = await $.clock.now()
   const d = await read($, deploy)
-  const ledger = ledgerUrls(dir ? await readText($, `${dir}/deploy/ledger.jsonl`) : null)
   const pick = async (kind: 'cloud' | 'site', urls: (string | null | undefined)[]): Promise<string | null> => {
     for (const url of [...new Set(urls.filter((u): u is string => !!u))]) {
       let p = probes.get(url)
@@ -388,8 +317,8 @@ async function checkLinks($: EngineInterface, dir: string | null) {
     return null
   }
   const next = {
-    cloud: await pick('cloud', [d?.apiUrl, ledger.apiUrl]),
-    site: await pick('site', [d?.siteUrl, ledger.siteUrl]),
+    cloud: await pick('cloud', [d?.apiUrl]),
+    site: await pick('site', [d?.siteUrl]),
   }
   const was = await read($, deployedLinks)
   if (was.cloud !== next.cloud || was.site !== next.site) await update($, deployedLinks, () => next)
@@ -459,46 +388,6 @@ async function followTests($: EngineInterface, dir: string, ps: string) {
 }
 
 /**
- * Follows the run the project's runner records in `.reboot/test-run.json`:
- * once it ends, adds its modules' times to the project's history (each
- * run once); shows it while it goes and after,
- * and ticks the clock while it runs. A run left without an end counts as
- * stopped soon after `ps` stops showing it (`settle`); when the band last
- * saw it there is kept in the store, so a reload doesn't forget it.
- */
-async function followSuite($: EngineInterface, dir: string, ps: string) {
-  const path = `${dir}/${SUITE_FILE}`
-  const recorded = parseSuite(await readText($, path))
-  const was = await read($, suite)
-  if (recorded === null) {
-    if (was !== null) await update($, suite, () => null)
-    return
-  }
-  const now = await $.clock.now()
-  const historyKey = `suite-times:${dir}`
-  const history = ((await $.store.get(historyKey).catch(() => null)) as History | null) ?? {}
-  const isTestingNow = isTesting(ps, dir)
-  const seenKey = `suite-seen:${dir}`
-  const seen = (await $.store.get(seenKey).catch(() => null)) as { startedAt: number; at: number } | null
-  let seenTestingAt = seen !== null && seen.startedAt === recorded.startedAt ? seen.at : null
-  if (isTestingNow && recorded.finishedAt === null) {
-    seenTestingAt = now
-    await $.store.set(seenKey, { startedAt: recorded.startedAt, at: now }).catch(() => undefined)
-  }
-  const stat = await $.fs.stat(path).catch(() => null)
-  const run = settle(recorded, { now, writtenAt: stat?.mtimeMs ?? now, seenTestingAt, isTesting: isTestingNow, history })
-  if (run.finishedAt !== null && (await $.store.get(`suite-recorded:${dir}`).catch(() => null)) !== run.startedAt) {
-    // Remembering is a nicety; never let it cost the band.
-    await $.store.set(historyKey, remember(history, run)).catch(() => undefined)
-    await $.store.set(`suite-recorded:${dir}`, run.startedAt).catch(() => undefined)
-  }
-  const isShown = isSuiteShown(run, { lastEditAt: await read($, lastEdit) })
-  const isRunning = isShown && run.finishedAt === null
-  await update($, suite, () => (isShown ? { run } : null))
-  if (isRunning) await update($, clock, () => now)
-}
-
-/**
  * Toasts when the API (the backend) or the dashboard starts or stops; not
  * a stop the API's own down toast already told (`followApi`).
  */
@@ -545,17 +434,15 @@ async function followApi(
 }
 
 /**
- * Makes `dir` the band's project (null: none). Another project's task,
- * deploy, runs and links are not this one's: they are dropped, and its own
+ * Makes `dir` the band's project (null: none). Another project's deploy,
+ * runs and links are not this one's: they are dropped, and its own
  * come back from the store.
  */
 async function switchProject($: EngineInterface, dir: string | null) {
   const was = await read($, root)
   if (was !== null && was !== dir) {
-    await update($, build, () => null)
     await update($, deploy, () => null)
     await update($, testRun, () => null)
-    await update($, suite, () => null)
     await update($, links, () => ({ dashboard: null, app: null, api: null }))
     await update($, apiTroubleAtom, () => null)
     await update($, devRunOutput, () => null)
@@ -598,7 +485,7 @@ async function poll($: EngineInterface) {
     const dir = await currentProject($)
     if (!dir) return
     // Each part on its own: a failed restore must not cost the rest.
-    await restoreBuild($, dir).catch(() => undefined)
+    await restoreDeploy($, dir).catch(() => undefined)
     const h = await health($, dir).catch(() => null)
     if (h === null) return
     // The band's links first: a later failure must not cost them.
@@ -606,9 +493,8 @@ async function poll($: EngineInterface) {
     if (was.dashboard !== h.links.dashboard || was.app !== h.links.app || was.api !== h.links.api) await update($, links, () => h.links)
     if (h.isMcp !== (await read($, mcp))) await update($, mcp, () => h.isMcp)
     await followDeploy($, dir, h.ps).catch(() => undefined)
-    await checkLinks($, dir).catch(() => undefined)
+    await checkLinks($).catch(() => undefined)
     await followTests($, dir, h.ps).catch(() => undefined)
-    await followSuite($, dir, h.ps).catch(() => undefined)
     const isDown = await followApi($, dir, h).catch(() => false)
     announce($, 'API', h.backend, isDown)
     announce($, 'dashboard', h.links.dashboard !== null)
@@ -621,8 +507,8 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'reboot-progress',
-      description: 'Show, hide or reset the band above the prompt (activity and build progress)',
-      argumentHint: '[show|hide|reset]',
+      description: 'Show or hide the band above the prompt (what Claude is working on, the app and its runs)',
+      argumentHint: '[show|hide]',
     })
     void poll($)
     // One interval at a time: a second start replaces the first.
@@ -641,10 +527,6 @@ export const register: Register = on => {
 
   on('command.run', { command: 'reboot-progress' }, async ($, e) => {
     const arg = e.args.trim()
-    if (arg === 'reset') {
-      await saveBuild($, null)
-      return { text: 'Build progress cleared.' }
-    }
     const hide = arg === 'hide' || (arg === '' && !(await read($, isHidden)))
     await update($, isHidden, () => hide)
 
@@ -691,7 +573,7 @@ export const register: Register = on => {
       const { deploy: after, toast } = afterOutput(await read($, deploy), outcomeOf(text), now)
       await saveDeploy($, after)
       // The new addresses show as soon as they answer, not at the next poll.
-      await checkLinks($, await read($, root)).catch(() => undefined)
+      await checkLinks($).catch(() => undefined)
       await update($, clock, () => now)
       if (toast) $.ui.toast(toast)
     }
@@ -721,63 +603,33 @@ export const register: Register = on => {
       await update($, testRun, () => ({ ...base, ...run, outputPath: testOutput[1]! }))
     }
 
-    // The build's step line is Now as written: no summary, and any
-    // narration summary still on its way is dropped.
-    const line = e.tool === 'Bash' && ran.isError !== true ? stepLine(String(e.command)) : null
-    if (line !== null && (await isEngaged($, false))) {
-      latestSummary++
-      narrationWaiting = null
-      await showTask($, { now: line, done: null, decision: null })
-      return ran
-    }
-
-    const call = callOf(e)
-    if (call === null || ran.isError === true || ran.deny !== undefined) return ran
-    // A skill's file read outside a Reboot project (the plugin's own
-    // repository, say) is not the skill at work: it starts nothing.
-    if (e.tool === 'Read' && ((await read($, root)) ?? (await findProject($).catch(() => null))) === null) return ran
-
-    if (call.tool === 'Write' || call.tool === 'Edit') {
-      // A finished run's result stays until code changes after it.
-      const editedAt = await $.clock.now()
-      await update($, lastEdit, () => editedAt)
+    if (ran.isError === true || ran.deny !== undefined) return ran
+    // Any Reboot skill puts Reboot work in view.
+    if (e.tool === 'Skill' && typeof e.skill === 'string' && isRebootSkill(e.skill)) await update($, rebootWork, () => true)
+    // A file written in a Reboot project makes it the band's project.
+    if ((e.tool === 'Write' || e.tool === 'Edit') && typeof e.file_path === 'string') {
       // Remembering the project is a nicety; never let it cost the band.
-      const dir = await projectOf($, call.file_path).catch(() => null)
+      const dir = await projectOf($, e.file_path).catch(() => null)
       if (dir) await switchProject($, dir)
     }
-
-    const step = stepOf(call)
-    if (step === null) return ran
-
-    const b = await read($, build)
-    const kind = call.tool === 'Skill' ? skillKind(call.skill) : null
-    const after = kind !== null ? beginTask(b, kind) : advanceTask(b, step)
-    if (JSON.stringify(after) !== JSON.stringify(b)) await saveBuild($, after)
-    if (step === RUN) void poll($)
+    // A backend just started: its buttons show now, not at the next poll.
+    if (e.tool === 'Bash' && /\brbt\s+dev\s+run\b/.test(String(e.command))) void poll($)
 
     return ran
   }).catch(($, e, next) => next(e)) // never block a call on the band's account
 
-  // A finished task keeps its full Done bar until new work starts: a typed
-  // slash command now, or the prompt's summary saying it is new work.
   on('prompt.submit', async ($, e, next) => {
     await update($, turnActive, () => true)
-    await update($, awaitingAcceptance, () => false)
-    const b = await read($, build)
-    // A typed /reboot:app (or build, mcp-ui, web-app, feature) starts its
-    // task now, before the skill's planning, not when the model calls it.
-    const kind = commandKind(e.text)
-    if (kind !== null) {
-      const after = beginTask(b?.isDone ? null : b, kind)
-      if (JSON.stringify(after) !== JSON.stringify(b)) await saveBuild($, after)
-    }
+    // A typed /reboot:app (or any /reboot: command) shows the band now,
+    // before the skill runs, not when the model calls it.
+    if (isRebootCommand(e.text)) await update($, rebootWork, () => true)
     // Outside a Reboot project, with no Reboot work in view, the band has
     // nothing to say and no summary to ask for.
     if (!(await isEngaged($))) return next(e)
     // Never "Idle" while a turn runs: until the summary names the
     // work, Now says the request is being worked on.
     await update($, activity, shown => ({ justCompleted: shown?.justCompleted ?? null, now: STARTING }))
-    if (e.text.trim() && !(await read($, isHidden))) void summarize($, e.text, 'request', kind === null)
+    if (e.text.trim() && !(await read($, isHidden))) void summarize($, e.text, 'request')
 
     return next(e)
   }).catch(($, e, next) => next(e))
@@ -788,12 +640,6 @@ export const register: Register = on => {
     if (e.agentId === undefined && e.message.type === 'assistant') {
       const text = textOf(e.message.content)
       if (text) lastReply = text
-      // The review table means the build has reached its checkpoint and
-      // waits for the person: the band says so until they answer.
-      if (isReviewTable(text) && (await isEngaged($, false)) && !(await read($, awaitingAcceptance))) {
-        await update($, awaitingAcceptance, () => true)
-        $.ui.toast('The design, for your review')
-      }
       if (isWorthSummarizing(text) && (await isEngaged($, false))) await summarizeNarration($, text)
     }
 
@@ -802,13 +648,6 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     await update($, turnActive, () => false)
-    const b = await read($, build)
-    const finished = finishTurn(b)
-    if (finished !== b) {
-      await saveBuild($, finished)
-      // The card's header line, as the handoff opens.
-      if (finished?.isDone) $.ui.toast(finishedToast(finished.kind))
-    }
     await update($, activity, shown => endTurn(shown))
     // A turn that ends on a test run in the background is waiting on it,
     // not idle: look now rather than at the next poll.
@@ -818,7 +657,6 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const b = await read($, build)
     const act = await read($, activity)
     const to = await read($, links)
     const d = await read($, deploy)
@@ -839,34 +677,18 @@ export const register: Register = on => {
     // Between turns, a test run still going is what the work waits on.
     // So is a turn's Bash call running tests in the foreground. Mid-turn,
     // a background run's progress follows what the turn is doing.
-    // A run the project's runner records says more than ps and output can;
-    // its result stays between turns until code changes.
     const run = await read($, testRun)
-    const view = await read($, suite)
-    const isRunningSuite = view !== null && view.run.finishedAt === null
     const isAwaiting = (act?.now ?? WAITING) === WAITING || (await read($, awaitingTests))
-    const status = isRunningSuite ? suiteStatus(view) : run === null ? '' : testStatus(run)
+    const status = run === null ? '' : testStatus(run)
     const nowText =
-      view !== null && isAwaiting
-        ? suiteLine(view)
-        : run !== null && isAwaiting
-          ? testLine(run, Math.max(now, run.startedAt))
-          : act?.now && status
-            ? `${act.now} (tests ${status})`
-            : (act?.now ?? WAITING)
-    // The Flywheel stage in front of the sentence (`lineStage`): Design or
-    // Prove from the task's step, Prove while the sentence is a test run,
-    // Promote while a deploy runs, and the checkpoint's wait while the
-    // design review is on screen.
-    const isDeploying = isShown(d, now)
-    const isTestLine = isAwaiting && (view !== null || run !== null)
-    const stage = lineStage(b, { isDeploying, isTestLine })
-    const isAwaitingAcceptance = !isDeploying && (await read($, awaitingAcceptance))
-    const line = isAwaitingAcceptance
-      ? 'Design · awaiting your acceptance'
-      : `${stage !== null ? `${stage} · ` : ''}${isDeploying ? deployLine(d!, Math.max(now, d!.stageAt)) : nowText}`
+      run !== null && isAwaiting
+        ? testLine(run, Math.max(now, run.startedAt))
+        : act?.now && status
+          ? `${act.now} (tests ${status})`
+          : (act?.now ?? WAITING)
+    const line = isShown(d, now) ? deployLine(d!, Math.max(now, d!.stageAt)) : nowText
     // Nothing to draw outside a Reboot project with no Reboot work in view.
-    const isEngaged = (await read($, root)) !== null || b !== null || d !== null || hasLinks
+    const isEngaged = (await read($, root)) !== null || (await read($, rebootWork)) || d !== null || hasLinks
     if (!isEngaged || e.props.hasSurvey || (await read($, isHidden))) {
       return next(e)
     }

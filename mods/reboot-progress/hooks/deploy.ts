@@ -329,27 +329,6 @@ export function deployLine(d: Deploy, now: number): string {
 /** The `$.store` key holding a project's deployed URLs across sessions. */
 export const deployKey = (root: string): string => `deploy:${root}`
 
-/**
- * The latest Reboot Cloud and site URLs a project's `deploy/ledger.jsonl`
- * records. `scripts/deploy.sh` writes a line only after a deploy
- * succeeded, so these are the deployed app's, not ones a log mentions.
- */
-export function ledgerUrls(text: string | null): { apiUrl: string | null; siteUrl: string | null } {
-  let apiUrl: string | null = null
-  let siteUrl: string | null = null
-  for (const line of (text ?? '').split('\n')) {
-    if (!line.trim()) continue
-    try {
-      const row = JSON.parse(line) as { api_url?: unknown; site?: unknown }
-      if (typeof row.api_url === 'string' && row.api_url) apiUrl = row.api_url
-      if (typeof row.site === 'string' && row.site) siteUrl = row.site
-    } catch {
-      continue
-    }
-  }
-  return { apiUrl, siteUrl }
-}
-
 /** How often a deployed link is checked while the band runs. */
 export const LINK_CHECK_MS = 60 * 1000
 
