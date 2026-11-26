@@ -22,20 +22,105 @@ export type Links = { dashboard: string | null; app: string | null; api: string 
 /** `rbt dashboard`'s own default port, for a project whose `.rbtrc` names none. */
 export const DASHBOARD_PORT = 9871
 
+/** A portless route: `https://<hostname>` to a local port (`~/.portless/routes.json`). */
+export type Route = { hostname: string; port: number }
+
+/** The routes in portless's `routes.json`; none when it is missing or not what portless writes. */
+export function portlessRoutes(json: string): Route[] {
+  try {
+    const rows: unknown = JSON.parse(json)
+    if (!Array.isArray(rows)) return []
+    return rows.flatMap(r =>
+      typeof r === 'object' && r !== null && typeof r.hostname === 'string' && typeof r.port === 'number'
+        ? [{ hostname: r.hostname, port: r.port }]
+        : [],
+    )
+  } catch {
+    return []
+  }
+}
+
 /**
- * The links for an app: the dashboard while it listens; the app, only
- * ever its front end, the browser SPA's page while its Vite serves (an
- * MCP UI alone has none); the API, the backend's root while it listens.
+ * The flags `.rbtrc` gives `command` (`dev run`, `dashboard`) under
+ * `config`: its plain lines and its `<command>:<config>` lines, as words.
+ */
+export function rbtrcFlags(rbtrc: string, command: string, config: string | null): string[] {
+  const flags: string[] = []
+  for (const m of rbtrc.matchAll(/^\s*([a-z][a-z ]*?)(?::([\w-]+))?\s+(--.*)$/gm)) {
+    if (m[1] === command && (m[2] === undefined || m[2] === config)) flags.push(...m[3]!.trim().split(/\s+/))
+  }
+
+  return flags
+}
+
+/** A flag's value among `flags` (`--port=9992` or `--port 9992`), or null. */
+function flagValue(flags: string[], name: string): string | null {
+  let value: string | null = null
+  flags.forEach((f, i) => {
+    if (f.startsWith(`${name}=`)) value = f.slice(name.length + 1)
+    else if (f === name && flags[i + 1] !== undefined && !flags[i + 1]!.startsWith('--')) value = flags[i + 1]!
+  })
+  return value
+}
+
+/** The `.rbtrc` config `rbt dev run` runs under: its command's `--config`, else the `.rbtrc`'s default. */
+export function devConfig(rbtrc: string, devCommand: string | null): string | null {
+  const given = devCommand?.match(/\s--config[= ]([\w-]+)/)?.[1]
+  return given ?? flagValue(rbtrcFlags(rbtrc, 'dev run', null), '--default-config')
+}
+
+/** The application's name, `dev run --application-name`, which names its portless routes. */
+export const applicationName = (rbtrc: string): string | null =>
+  flagValue(rbtrcFlags(rbtrc, 'dev run', null), '--application-name')
+
+/** The route whose hostname's first label is `name` (`reboot-site.localhost` for `reboot-site`). */
+const routeOf = (routes: Route[], name: string | null): Route | null =>
+  name === null ? null : (routes.find(r => r.hostname.split('.')[0] === name) ?? null)
+
+/**
+ * The links for an app, each while this project's own process serves it,
+ * and the backend's address for while it doesn't.
+ *
+ * Under portless (`--portless`) the backend is `https://<app>.localhost/`
+ * and the dashboard `https://dashboard-<app>.localhost/`, each on the port
+ * its portless route names; on plain ports, the `.rbtrc`'s ports. The app
+ * is a web app's page: with `--web-app` the backend serves it at its own
+ * root, so App is the backend's address and the API button would only
+ * repeat it; otherwise (an older project) the page its Vite serves. An MCP
+ * UI alone has no App.
  */
 export function appLinks(
   ports: Set<number>,
-  app: { backendPort: number; dashboardPort: number; vitePort: number | null; hasWebApp: boolean },
-): Links {
-  const dashboard = ports.has(app.dashboardPort) ? `http://127.0.0.1:${app.dashboardPort}/` : null
-  const front = app.hasWebApp && app.vitePort !== null ? `http://localhost:${app.vitePort}/` : null
-  const api = ports.has(app.backendPort) ? `http://localhost:${app.backendPort}/` : null
+  app: { rbtrc: string; devCommand: string | null; routes: Route[]; vitePort: number | null; hasWebApp: boolean },
+): Links & { backendUrl: string; isWebAppOnBackend: boolean } {
+  const config = devConfig(app.rbtrc, app.devCommand)
+  const flags = rbtrcFlags(app.rbtrc, 'dev run', config)
+  const name = applicationName(app.rbtrc)
+  const isPortless = flags.includes('--portless')
 
-  return { dashboard, app: front, api }
+  const backendRoute = routeOf(app.routes, name)
+  const port = backendPort(app.rbtrc, config)
+  const routed = backendRoute !== null && ports.has(backendRoute.port) ? `https://${backendRoute.hostname}/` : null
+  const api = routed ?? (ports.has(port) ? `http://localhost:${port}/` : null)
+  const backendUrl =
+    isPortless && name !== null ? `https://${backendRoute?.hostname ?? `${name}.localhost`}/` : `http://localhost:${port}/`
+
+  const dashboardRoute = routeOf(app.routes, name === null ? null : `dashboard-${name}`)
+  const dashboard =
+    dashboardRoute !== null && ports.has(dashboardRoute.port)
+      ? `https://${dashboardRoute.hostname}/`
+      : ports.has(dashboardPort(app.rbtrc))
+        ? `http://127.0.0.1:${dashboardPort(app.rbtrc)}/`
+        : null
+
+  const isWebAppOnBackend = flags.includes('--web-app')
+  const front = isWebAppOnBackend
+    ? api
+    : app.hasWebApp && app.vitePort !== null
+      ? `http://localhost:${app.vitePort}/`
+      : null
+
+  return { dashboard, app: front, api, backendUrl, isWebAppOnBackend }
 }
 
 /** Ports in LISTEN state from `lsof -nP -iTCP -sTCP:LISTEN` output. */
@@ -92,12 +177,16 @@ export function projectPorts(lsof: string, ps: string, parents: ReadonlyMap<numb
 }
 
 /**
- * Whether this project's own `rbt dev run` runs, in `ps -axo pid=,command=`
- * output: the `rbt` its `.venv` holds, so the command names the project.
+ * This project's own `rbt dev run`, in `ps -axo pid=,command=` output: the
+ * `rbt` its `.venv` holds, so the command names the project; null when
+ * none runs.
  */
-export function isDevRunning(ps: string, dir: string): boolean {
-  return ps.split('\n').some(line => /\/rbt\s+dev\s+run\b/.test(line) && namesPath(line, dir))
+export function devRunCommand(ps: string, dir: string): string | null {
+  return ps.split('\n').find(line => /\/rbt\s+dev\s+run\b/.test(line) && namesPath(line, dir)) ?? null
 }
+
+/** Whether this project's own `rbt dev run` runs (`devRunCommand`). */
+export const isDevRunning = (ps: string, dir: string): boolean => devRunCommand(ps, dir) !== null
 
 /** How long the API may go unserved under `rbt dev run` before the band calls it down, when no output says why. */
 export const API_START_MS = 60 * 1000
@@ -175,11 +264,11 @@ export function apiTrouble(api: {
   return api.now - api.unservedSince < API_START_MS ? { state: 'starting', reason: null } : { state: 'down', reason: null }
 }
 
-/** The backend port: `dev run --port=N` in `.rbtrc`, else 9991. */
-export function backendPort(rbtrc: string): number {
-  const m = rbtrc.match(/^\s*dev run\s+--port[= ](\d+)/m)
+/** The backend port on plain ports: `dev run --port=N` (or under `config`, `dev run:<config> --port=N`), else 9991. */
+export function backendPort(rbtrc: string, config: string | null = null): number {
+  const port = flagValue(rbtrcFlags(rbtrc, 'dev run', config), '--port')
 
-  return m ? Number(m[1]) : 9991
+  return port !== null && /^\d+$/.test(port) ? Number(port) : 9991
 }
 
 /**

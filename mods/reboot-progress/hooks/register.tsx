@@ -28,19 +28,18 @@ import { STARTING, WAITING, endTurn, fallback, isWorthSummarizing, parseSummary,
 import type { Summary } from './activity'
 import {
   appLinks,
-  backendPort,
-  dashboardPort,
   apiTrouble,
-  isDevRunning,
+  devRunCommand,
   isRebootCommand,
   isRebootSkill,
   parentsIn,
+  portlessRoutes,
   projectPorts,
   vitePortOf,
   observe,
   UNWATCHED,
 } from './progress'
-import type { Health, Links, Watch } from './progress'
+import type { Health, Links, Route, Watch } from './progress'
 
 // Reboot work is in view: a Reboot skill ran or a /reboot: command was typed,
 // so the band shows before the project's .rbtrc exists.
@@ -135,6 +134,14 @@ async function readOutput($: EngineInterface, path: string): Promise<string> {
   }
 }
 
+/** portless's routes, from its state directory (`PORTLESS_STATE_DIR`, else `~/.portless`); none without it. */
+async function readRoutes($: EngineInterface): Promise<Route[]> {
+  const home = await $.env.get('HOME')
+  const dir = (await $.env.get('PORTLESS_STATE_DIR')) ?? (home ? `${home}/.portless` : null)
+
+  return dir === null ? [] : portlessRoutes(await readText($, `${dir}/routes.json`))
+}
+
 async function health(
   $: EngineInterface,
   dir: string,
@@ -160,14 +167,21 @@ async function health(
 
   const hasWebApp =
     (await $.fs.exists(`${dir}/web/src`)) || (await $.fs.exists(`${dir}/frontend/web`))
+  // Under portless the backend and dashboard are on free ports its routes name.
+  const routes = /--portless\b/.test(rbtrc) ? await readRoutes($).catch(() => []) : []
+  const devCommand = devRunCommand(ps?.stdout ?? '', dir)
+  const { backendUrl, isWebAppOnBackend, ...links } = appLinks(ports, { rbtrc, devCommand, routes, vitePort, hasWebApp })
 
   return {
-    backend: ports.has(backendPort(rbtrc)),
-    links: appLinks(ports, { backendPort: backendPort(rbtrc), dashboardPort: dashboardPort(rbtrc), vitePort, hasWebApp }),
+    backend: links.api !== null,
+    // With the web app on the backend's own root, App opens it and an API
+    // button would only repeat the address; it shows again, marked, when the
+    // API starts or is down (`followApi`).
+    links: isWebAppOnBackend && links.app === links.api ? { ...links, api: null } : links,
     ps: ps?.stdout ?? '',
     isMcp,
-    isDevRunning: isDevRunning(ps?.stdout ?? '', dir),
-    backendUrl: `http://localhost:${backendPort(rbtrc)}/`,
+    isDevRunning: devCommand !== null,
+    backendUrl,
   }
 }
 
@@ -408,10 +422,10 @@ const DEV_RUN_TAIL_BYTES = 64 * 1024
 async function followApi(
   $: EngineInterface,
   dir: string,
-  h: { links: Links; isDevRunning: boolean; backendUrl: string },
+  h: { backend: boolean; isDevRunning: boolean; backendUrl: string },
 ): Promise<boolean> {
   const now = await $.clock.now()
-  const isServing = h.links.api !== null
+  const isServing = h.backend
   if (isServing || !h.isDevRunning) unservedSince = null
   else if (unservedSince === null) unservedSince = now
   // A dev run that ended takes its output with it: the next one's is another file.

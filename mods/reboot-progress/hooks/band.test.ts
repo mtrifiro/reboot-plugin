@@ -129,6 +129,70 @@ for (const surface of ['terminal', 'desktop'] as const) {
 }
 
 for (const surface of ['terminal', 'desktop'] as const) {
+  test(`under portless the App button opens the app's portless name, with no API button repeating it, on ${surface}`, async ($, on) => {
+    const opened: string[][] = []
+    on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
+      const { Box } = $.ui.resolve(e)
+
+      return h(Box, {}) as never
+    })
+    on('tool.call', () => ({ result: {}, text: 'ok' }) as never)
+    on('session.cwd', () => ({ value: '/w/site' }) as never)
+    on('fs.exists', ($, e) => ({ value: ['/w/site/.rbtrc', '/w/site/frontend/web'].includes((e as { path: string }).path) }) as never)
+    on('env.get', ($, e) => ({ value: (e as { name: string }).name === 'HOME' ? '/h' : undefined }) as never)
+    on('fs.read', ($, e) => {
+      const path = (e as { path: string }).path
+      const value =
+        path === '/w/site/.rbtrc'
+          ? [
+              'dev run --default-config=portless',
+              'dev run:portless --portless',
+              'dev run:portless --web-app',
+              'dev run:ports --port=9992',
+              'dev run:ports --web-app',
+              'dev run --application-name=site',
+            ].join('\n')
+          : path === '/h/.portless/routes.json'
+            ? JSON.stringify([
+                { hostname: 'frontend-site.localhost', port: 4044, pid: 18 },
+                { hostname: 'site.localhost', port: 53072, pid: 0 },
+              ])
+            : ''
+      return { value } as never
+    })
+    on('process.run', ($, e) => {
+      const argv = (e as { argv: string[] }).argv
+      if (argv[0] === 'open') opened.push(argv)
+      // Envoy, under this project's rbt, holds the port portless routes to;
+      // Vite, under portless, its own.
+      const stdout =
+        argv[0] === 'lsof'
+          ? ['envoy 9 me 3u IPv4 0t0 TCP *:53072 (LISTEN)', 'node 8 me 3u IPv4 0t0 TCP 127.0.0.1:4044 (LISTEN)'].join('\n')
+          : argv[0] === 'ps' && argv[2] === 'pid=,command='
+            ? [
+                '  7 /w/site/.venv/bin/python /w/site/.venv/bin/rbt dev run --no-chaos',
+                '  8 node /w/site/frontend/node_modules/.bin/vite --port 4044 --strictPort --host 127.0.0.1',
+                '  9 /tmp/envoy -c /tmp/envoy.yaml',
+              ].join('\n')
+            : argv[0] === 'ps'
+              ? '  7 1\n  8 1\n  9 7'
+              : ''
+      return { value: { exitCode: 0, stdout, stderr: '' } } as never
+    })
+
+    await $.tool.call({ tool: 'Bash', command: 'uv run rbt dev run' })
+    await wait(50)
+
+    const band = await $.ui.mount({ plugin: PLUGIN, surface, component: 'AbovePrompt', props: BAND as never })
+    expect((await band.findAll({ type: 'Text', text: /^ ?Opens the app: https:\/\/site\.localhost\/$/ })).length).toBe(1)
+    expect(await band.findAll({ type: 'Text', text: /Opens the app.s API/ })).toEqual([])
+    expect(await band.findAll({ type: 'Text', text: /4044|9991|9992/ })).toEqual([])
+    await band.press({ key: 'app' })
+    expect(opened).toEqual([['open', 'https://site.localhost/']])
+  })
+}
+
+for (const surface of ['terminal', 'desktop'] as const) {
   test(`the Dashboard button opens the dashboard in the browser on ${surface}`, async ($, on) => {
     const opened: string[][] = []
     on('ui.render', { component: 'AbovePrompt' }, ($, e) => {

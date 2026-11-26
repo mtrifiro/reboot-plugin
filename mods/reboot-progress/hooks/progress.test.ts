@@ -9,6 +9,10 @@ import {
   apiTrouble,
   devRunState,
   isDevRunning,
+  applicationName,
+  devConfig,
+  portlessRoutes,
+  rbtrcFlags,
   isRebootCommand,
   isRebootSkill,
   parentsIn,
@@ -22,14 +26,15 @@ import type { Watch } from './progress'
 
 describe('links', () => {
   const ports = (...p: number[]) => new Set(p)
+  // An older project: plain ports, the SPA served by its own Vite.
+  const OLD = { rbtrc: 'dev run --python\n', devCommand: null, routes: [], vitePort: 5273, hasWebApp: true }
+  const MCP = { ...OLD, vitePort: 4444, hasWebApp: false }
 
   test('the dashboard, while it listens', () => {
-    expect(appLinks(ports(9871), { backendPort: 9991, dashboardPort: 9871, vitePort: 5273, hasWebApp: true }).dashboard).toBe(
-      'http://127.0.0.1:9871/',
-    )
-    expect(appLinks(ports(), { backendPort: 9991, dashboardPort: 9871, vitePort: 5273, hasWebApp: true }).dashboard).toBe(null)
+    expect(appLinks(ports(9871), OLD).dashboard).toBe('http://127.0.0.1:9871/')
+    expect(appLinks(ports(), OLD).dashboard).toBe(null)
     // Another project's dashboard on the default port is not this one's.
-    expect(appLinks(ports(9871), { backendPort: 9991, dashboardPort: 9872, vitePort: 5273, hasWebApp: true }).dashboard).toBe(null)
+    expect(appLinks(ports(9871), { ...OLD, rbtrc: 'dashboard --port=9872\n' }).dashboard).toBe(null)
   })
 
   test("the dashboard's port is the project's .rbtrc's", () => {
@@ -59,23 +64,78 @@ describe('links', () => {
     expect(vitePortOf(lsof, ps.replace(/^ {2}102 .*$/m, ''), '/w/app')).toBe(null)
   })
 
-  test("the app is only a web app's page, while its Vite serves", () => {
-    expect(appLinks(ports(5273), { backendPort: 9991, dashboardPort: 9871, vitePort: 5273, hasWebApp: true }).app).toBe(
-      'http://localhost:5273/',
-    )
-    expect(appLinks(ports(9991), { backendPort: 9991, dashboardPort: 9871, vitePort: null, hasWebApp: true }).app).toBe(null)
+  test("an older project's app is its Vite's page, while it serves", () => {
+    expect(appLinks(ports(5273), OLD).app).toBe('http://localhost:5273/')
+    expect(appLinks(ports(9991), { ...OLD, vitePort: null }).app).toBe(null)
     // An MCP UI alone has no page of its own: its backend is the API.
-    expect(appLinks(ports(9991), { backendPort: 9991, dashboardPort: 9871, vitePort: 4444, hasWebApp: false }).app).toBe(null)
+    expect(appLinks(ports(9991), MCP).app).toBe(null)
   })
 
   test("the API, the backend's root while it listens", () => {
-    expect(appLinks(ports(9991), { backendPort: 9991, dashboardPort: 9871, vitePort: null, hasWebApp: false }).api).toBe(
-      'http://localhost:9991/',
-    )
-    expect(appLinks(ports(9991, 5273), { backendPort: 9991, dashboardPort: 9871, vitePort: 5273, hasWebApp: true }).api).toBe(
-      'http://localhost:9991/',
-    )
-    expect(appLinks(ports(9992), { backendPort: 9991, dashboardPort: 9871, vitePort: null, hasWebApp: false }).api).toBe(null)
+    expect(appLinks(ports(9991), MCP).api).toBe('http://localhost:9991/')
+    expect(appLinks(ports(9991, 5273), OLD).api).toBe('http://localhost:9991/')
+    expect(appLinks(ports(9992), MCP).api).toBe(null)
+    expect(appLinks(ports(), MCP).backendUrl).toBe('http://localhost:9991/')
+  })
+
+  // The reboot-site project's .rbtrc: portless by default, plain ports on 9992.
+  const RBTRC = [
+    'dev run --python',
+    'dev run --default-config=portless',
+    'dev run:portless --portless',
+    'dev run:portless --frontend-url=https://frontend-reboot-site.localhost',
+    'dev run:portless --web-app',
+    'dev run:ports --port=9992',
+    'dev run:ports --frontend-url=http://localhost:5173',
+    'dev run:ports --web-app',
+    'dashboard --default-config=portless',
+    'dashboard:portless --portless',
+    'dev run --application-name=reboot-site',
+    'dev expunge --application-name=reboot-site',
+  ].join('\n')
+  const DEV = '40854 /w/site/.venv/bin/python /w/site/.venv/bin/rbt dev run --no-chaos'
+  const ROUTES = portlessRoutes(
+    JSON.stringify([
+      { hostname: 'frontend-reboot-site.localhost', port: 4044, pid: 18705 },
+      { hostname: 'reboot-site.localhost', port: 53072, pid: 0 },
+      { hostname: 'dashboard-reboot-site.localhost', port: 53100, pid: 0 },
+      { hostname: 'pb2.localhost', port: 9610, pid: 0 },
+    ]),
+  )
+  const SITE = { rbtrc: RBTRC, devCommand: DEV, routes: ROUTES, vitePort: 4044, hasWebApp: true }
+
+  test("under portless, the app and the dashboard are their portless names, and the web app is the backend's root", () => {
+    const links = appLinks(ports(53072, 53100, 4044), SITE)
+    expect(links.app).toBe('https://reboot-site.localhost/')
+    expect(links.api).toBe('https://reboot-site.localhost/')
+    expect(links.dashboard).toBe('https://dashboard-reboot-site.localhost/')
+    expect(links.isWebAppOnBackend).toBe(true)
+    // A route whose port this project doesn't hold (a stale alias) serves nothing of it.
+    expect(appLinks(ports(4044), SITE)).toMatchObject({ app: null, api: null, dashboard: null })
+    // Down or starting, the API's address is still its portless name.
+    expect(appLinks(ports(), SITE).backendUrl).toBe('https://reboot-site.localhost/')
+  })
+
+  test('--config=ports runs the same app on its plain port, the web app still at the root', () => {
+    const plain = { ...SITE, devCommand: `${DEV} --config=ports`, routes: [] }
+    expect(appLinks(ports(9992, 5173), plain)).toMatchObject({
+      app: 'http://localhost:9992/',
+      api: 'http://localhost:9992/',
+      backendUrl: 'http://localhost:9992/',
+    })
+  })
+
+  test('.rbtrc flags, by config', () => {
+    expect(devConfig(RBTRC, DEV)).toBe('portless')
+    expect(devConfig(RBTRC, `${DEV} --config=ports`)).toBe('ports')
+    expect(devConfig('dev run --python', null)).toBe(null)
+    expect(applicationName(RBTRC)).toBe('reboot-site')
+    expect(backendPort(RBTRC, 'ports')).toBe(9992)
+    expect(backendPort(RBTRC, 'portless')).toBe(9991)
+    expect(rbtrcFlags(RBTRC, 'dev run', 'portless')).toContain('--portless')
+    expect(rbtrcFlags(RBTRC, 'dev run', 'ports')).not.toContain('--portless')
+    expect(portlessRoutes('not json')).toEqual([])
+    expect(portlessRoutes('[{"hostname": 1}]')).toEqual([])
   })
 })
 
