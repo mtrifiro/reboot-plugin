@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { advanceDeploy, afterOutput, afterProbe, beginDeploy, cwdsIn, deployLine, elapsed, FAILED_MS, deployProgram, isDead, isDeployCommand, isProbeDue, isProjectProcess, isRunning, isShown, ledgerUrls, LINK_CHECK_MS, outcomeOf, probeTarget, psProgram, SCRIPT_MS, seenIn, STARTING_MS, unplacedDeployPids } from './deploy'
+import { advanceDeploy, afterOutput, afterProbe, beginDeploy, cwdsIn, deployLine, elapsed, FAILED_MS, deployProgram, isDead, isDeployCommand, isProbeDue, isProjectProcess, isRunning, isShown, LINK_CHECK_MS, outcomeOf, probeTarget, psProgram, SCRIPT_MS, seenIn, STARTING_MS, unplacedDeployPids } from './deploy'
 
 const PS_UP = '/usr/bin/python3 /w/app/.venv/bin/rbt cloud up --organization=acme --name=app'
 const PS_BUILD = `${PS_UP}\ndocker build --file=Dockerfile --tag=reg/app:1 .`
@@ -50,15 +50,6 @@ describe('only a process that runs a deploy is one', () => {
 })
 
 describe('which deployed links the band shows', () => {
-  test("the ledger's latest URLs", () => {
-    const ledger = [
-      '{"at": "2026-10-01T00:00:00+00:00", "api_url": "https://old.c1.rbt.cloud", "site": "https://old.pages.dev/"}',
-      '{"at": "2026-10-02T00:00:00+00:00", "api_url": "https://new.c1.rbt.cloud"}',
-      'not json',
-    ].join('\n')
-    expect(ledgerUrls(ledger)).toEqual({ apiUrl: 'https://new.c1.rbt.cloud', siteUrl: 'https://old.pages.dev/' })
-    expect(ledgerUrls(null)).toEqual({ apiUrl: null, siteUrl: null })
-  })
   test('a link shows once it answers, rides out one blip, and goes after two failures', () => {
     let p = afterProbe(undefined, true, 0)
     expect(p.ok).toBe(true)

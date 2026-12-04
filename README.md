@@ -182,9 +182,9 @@ differ because of Codex limitations:
   mod (a function-hook plugin in `mods/`, listed as its dependency):
   `reboot-progress` shows, above the prompt, a sentence on what Claude
   is working on (summarized by Sonnet from its narration, at most one
-  call every ten seconds, on your credentials), the build's
-  progress, buttons for the dashboard and the app, and how far a test
-  run or a deploy is. See [`mods/README.md`](mods/README.md). Codex's
+  call every ten seconds, on your credentials), buttons for the
+  dashboard, the app and its API (and why the API is down), and how
+  far a test run or a deploy is. See [`mods/README.md`](mods/README.md). Codex's
   catalog doesn't list it, and the band has no Codex equivalent.
 
 The schema guard is a plain command hook, so it runs in both

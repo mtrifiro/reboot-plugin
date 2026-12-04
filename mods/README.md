@@ -16,42 +16,7 @@ mod and is now `hooks/schema-guard.sh`.
 
 | Mod | What it does |
 | --- | --- |
-| [`reboot-progress`](reboot-progress/) | Only in a Reboot project, or once a Reboot build, feature, fix or deploy is in view (another repository's session sees nothing and no summary is asked for). The band above the prompt: a Status heading, the Reboot Flywheel's stage (Design until the data model is accepted, Prove after, Promote during a deploy) before a sentence on what is being worked on now (the state types, methods and files involved; each prompt, and the narration at most once every ten seconds, is summarized by a Sonnet call on the session's own credentials, about two thousand input tokens each, and none is made while the band is hidden), "awaiting your acceptance" while the design review is on screen (from the review table in the narration until the next prompt), a toast when the review appears and when a build, feature or fix finishes (the stage cards' header lines, `build/references/flywheel.md`), buttons that open the dashboard and the app (their addresses shown on hover), how far a test run is (its output's percentage and failures when it shows them, else its time beside the last run's of the same command), and during a deploy its stage and time so far (checking, building and pushing the image, rolling out, starting up, publishing the frontend), with toasts for how it ended and Cloud and Site buttons for where it lives (for an MCP app, an MCP button that opens its page for connecting an MCP client). Those buttons show only addresses that answer: from a deploy the band followed or the project's `deploy/ledger.jsonl`, checked once a minute, hidden after two failed checks, and forgotten if one never answered. Only a process that runs `rbt cloud up` or `wrangler pages deploy` counts as a deploy, not one whose arguments name them. A toast when the app or the dashboard starts or stops. |
-
-## The test-run file
-
-`reboot-progress` shows how far a test run is from `.reboot/test-run.json`
-at the project root, which the templates' `tests/run_progress.py`
-rewrites as modules start and end (whole, to a temporary file, then
-renamed):
-
-```json
-{
-  "started_at": "2026-10-08T11:24:00-05:00",
-  "finished_at": null,
-  "modules": [
-    {"name": "accounts_test", "status": "passed", "passed": 114, "failed": 0, "skipped": 1, "seconds": 130.1},
-    {"name": "leads_test", "status": "running", "started_at": "2026-10-08T11:26:11-05:00"},
-    {"name": "web_test", "status": "pending"}
-  ]
-}
-```
-
-- **`status`**: `pending`, `running`, `passed`, `failed`, `rerun`
-  for a harness failure (a hang, a server not ready) the runner
-  retried, which the band names apart from the app failing, or
-  `stopped` for the module running when the run was stopped.
-- **`finished_at`**: set when the run ends, finished or stopped.
-- **`stopped`**: `true` when the run was stopped before its end
-  (Ctrl-C, a terminate or hang-up signal); the band then shows
-  "Stopped" and how far it got. A run killed outright can't say so: the
-  band counts it stopped once it has seen it in the process list and
-  then not, for two polls.
-- **A module's counts** (`passed`, `failed`, `skipped`) are of tests,
-  kept current while it runs; they and its `started_at` are optional, and without
-  `started_at` the band takes the modules to run one after another.
-- A project's own suite script sets `REBOOT_TEST_RUN=external` for each
-  pytest it runs and writes the file itself.
+| [`reboot-progress`](reboot-progress/) | The band above the prompt, only in a Reboot project or once Reboot work is in view (a `reboot:` skill ran or a `/reboot:` command was typed); another repository's session sees nothing and no summary is asked for. A Status heading over a sentence on what is being worked on now (the state types, methods and files involved; each prompt, and the narration at most once every ten seconds, is summarized by a Sonnet call on the session's own credentials, about two thousand input tokens each, and none is made while the band is hidden). Buttons for the dashboard, the app (a web app's page: the backend's own root with `--web-app`, else the page its Vite serves) and the API (the backend's root, left out while App already opens it), each only while this project's own processes serve it, so another project's server on the same port shows none; addresses on hover. Under portless (`--portless` in the `.rbtrc` config `rbt dev run` runs under) these are the portless names, `https://<app>.localhost/` and `https://dashboard-<app>.localhost/`, served on the ports portless's `routes.json` names; on plain ports, the `.rbtrc`'s ports. While this project's `rbt dev run` runs and the API doesn't serve, its button stays: dim with an ellipsis while it starts, a red mark once it is down (a yellow one on App), with the exception and the project file and line it came from on hover and in a toast, read from the output of a dev run sent to the background (with no output, down after a minute unserved). How far a test run is (its output's percentage and failures). A deploy's stage and time so far (checking, building and pushing the image, rolling out, starting up, publishing the frontend), toasts for how it ended, and Cloud and Site buttons (MCP for an MCP app) for addresses that answer, checked once a minute and kept for the project across sessions. Only a process that runs `rbt cloud up` or `wrangler pages deploy` counts as a deploy. Toasts when the API or the dashboard starts or stops. |
 
 ## How a mod works
 
@@ -82,7 +47,7 @@ A mod is a folder with a manifest, a hooks file and one hooks module:
   mobile. Each surface lays the tree out its own way.
 - **State.** `$.state` (`atom`, `read`, `update`) holds a session's
   values and redraws what reads them; `$.store` keeps values across
-  sessions (`reboot-progress` keeps each project's task there). The
+  sessions (`reboot-progress` keeps each project's deployed addresses there). The
   module's own variables start over on every reload.
 - **Fail open.** Every hook on a gating event (`tool.call`,
   `prompt.submit`) ends in `.catch(($, e, next) => next(e))`, so a bug in
@@ -127,11 +92,10 @@ CI runs the first two for every mod on the latest Claude Code
 writes a mod's tsconfig and types only when a session loads it.
 
 - **Logic** that needs no `$` lives in plain modules (`progress.ts`,
-  `activity.ts`, `deploy.ts`, `suite.ts`) with unit tests.
+  `activity.ts`, `deploy.ts`) with unit tests.
 - **Drawing** is tested by mounting the component on both the terminal
   and desktop surfaces (`$.ui.mount`), pressing buttons by key.
-- **Behavior that involves a model** (the activity summaries, the task
-  classification) is checked by running real prompts through it: a
+- **Behavior that involves a model** (the activity summaries) is checked by running real prompts through it: a
   headless `claude -p --plugin-dir <mod>` session with `--debug-file`,
   or the prompt function's output through `claude -p --model sonnet`.
 - **Layout isn't covered.** The tests check what a tree holds, not how

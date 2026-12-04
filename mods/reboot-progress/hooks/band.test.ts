@@ -13,7 +13,7 @@ const BAND = { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 120
 const HEADING = (surface: string) => (surface === 'terminal' ? /^Reboot Status$/ : /^Status$/)
 
 for (const surface of ['terminal', 'desktop'] as const) {
-  test(`the band follows the build on ${surface}`, async ($, on) => {
+  test(`a Reboot skill shows the band, with no stage in front of Now, on ${surface}`, async ($, on) => {
     // Stand in for the engine beneath: every tool call succeeds.
     on('tool.call', () => ({ result: {}, text: 'ok' }) as never)
     on('fs.exists', () => ({ value: false }) as never)
@@ -29,15 +29,13 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await empty.findAll({ text: /Reboot/ })).toEqual([])
     await empty.unmount()
 
-    await $.tool.call({ tool: 'Skill', skill: 'reboot:build' })
-    await $.tool.call({ tool: 'Write', file_path: '/w/app/api/app/v1/app.py', content: '' })
+    // Another plugin's skill puts no Reboot work in view.
+    await $.tool.call({ tool: 'Skill', skill: 'other:app' })
+    const other = await $.ui.mount({ plugin: PLUGIN, surface, component: 'AbovePrompt', props: BAND as never })
+    expect(await other.findAll({ text: /Reboot/ })).toEqual([])
+    await other.unmount()
 
-    // The data model is Design; the Now line says so. (Matched as a string:
-    // a RegExp with a non-ASCII character does not survive the kit's transport.)
-    const designing = await $.ui.mount({ plugin: PLUGIN, surface, component: 'AbovePrompt', props: BAND as never })
-    expect((await designing.findAll({ type: 'Text', text: 'Design \u00b7 ' })).length).toBe(1)
-    await designing.unmount()
-
+    await $.tool.call({ tool: 'Skill', skill: 'reboot:app' })
     await $.tool.call({
       tool: 'Write',
       file_path: '/w/app/backend/src/servicers/app.py',
@@ -45,13 +43,17 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
 
     const band = await $.ui.mount({ plugin: PLUGIN, surface, component: 'AbovePrompt', props: BAND as never })
-    // A static Status heading: neither the kind of work nor the step.
+    // A static Status heading: neither the kind of work nor a step.
     expect((await band.findAll({ type: 'Text', text: HEADING(surface) })).length).toBe(1)
     expect(await band.findAll({ type: 'Text', text: /^(Building|Adding Feature|Fixing|Done)$/ })).toEqual([])
     expect(await band.findAll({ type: 'Text', text: /access rules|backend|screens/ })).toEqual([])
-    // A first build designs through its prototype: the servicers are Design.
-    expect((await band.findAll({ type: 'Text', text: 'Design \u00b7 ' })).length).toBe(1)
-    // No progress bar: the task's name alone.
+    // No Flywheel stage in front of the sentence. (Matched as strings: a
+    // RegExp with a non-ASCII character does not survive the kit's transport.)
+    for (const stage of ['Design \u00b7 ', 'Prove \u00b7 ', 'Promote \u00b7 ']) {
+      expect(await band.findAll({ type: 'Text', text: stage })).toEqual([])
+    }
+    expect((await band.findAll({ type: 'Text', text: 'Idle' })).length).toBe(1)
+    // No progress bar.
     expect(await band.findAll({ type: 'Text', text: /█|░/ })).toEqual([])
 
     await $.command.run({ command: 'reboot-progress', args: 'hide' } as never)
@@ -127,6 +129,70 @@ for (const surface of ['terminal', 'desktop'] as const) {
 }
 
 for (const surface of ['terminal', 'desktop'] as const) {
+  test(`under portless the App button opens the app's portless name, with no API button repeating it, on ${surface}`, async ($, on) => {
+    const opened: string[][] = []
+    on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
+      const { Box } = $.ui.resolve(e)
+
+      return h(Box, {}) as never
+    })
+    on('tool.call', () => ({ result: {}, text: 'ok' }) as never)
+    on('session.cwd', () => ({ value: '/w/site' }) as never)
+    on('fs.exists', ($, e) => ({ value: ['/w/site/.rbtrc', '/w/site/frontend/web'].includes((e as { path: string }).path) }) as never)
+    on('env.get', ($, e) => ({ value: (e as { name: string }).name === 'HOME' ? '/h' : undefined }) as never)
+    on('fs.read', ($, e) => {
+      const path = (e as { path: string }).path
+      const value =
+        path === '/w/site/.rbtrc'
+          ? [
+              'dev run --default-config=portless',
+              'dev run:portless --portless',
+              'dev run:portless --web-app',
+              'dev run:ports --port=9992',
+              'dev run:ports --web-app',
+              'dev run --application-name=site',
+            ].join('\n')
+          : path === '/h/.portless/routes.json'
+            ? JSON.stringify([
+                { hostname: 'frontend-site.localhost', port: 4044, pid: 18 },
+                { hostname: 'site.localhost', port: 53072, pid: 0 },
+              ])
+            : ''
+      return { value } as never
+    })
+    on('process.run', ($, e) => {
+      const argv = (e as { argv: string[] }).argv
+      if (argv[0] === 'open') opened.push(argv)
+      // Envoy, under this project's rbt, holds the port portless routes to;
+      // Vite, under portless, its own.
+      const stdout =
+        argv[0] === 'lsof'
+          ? ['envoy 9 me 3u IPv4 0t0 TCP *:53072 (LISTEN)', 'node 8 me 3u IPv4 0t0 TCP 127.0.0.1:4044 (LISTEN)'].join('\n')
+          : argv[0] === 'ps' && argv[2] === 'pid=,command='
+            ? [
+                '  7 /w/site/.venv/bin/python /w/site/.venv/bin/rbt dev run --no-chaos',
+                '  8 node /w/site/frontend/node_modules/.bin/vite --port 4044 --strictPort --host 127.0.0.1',
+                '  9 /tmp/envoy -c /tmp/envoy.yaml',
+              ].join('\n')
+            : argv[0] === 'ps'
+              ? '  7 1\n  8 1\n  9 7'
+              : ''
+      return { value: { exitCode: 0, stdout, stderr: '' } } as never
+    })
+
+    await $.tool.call({ tool: 'Bash', command: 'uv run rbt dev run' })
+    await wait(50)
+
+    const band = await $.ui.mount({ plugin: PLUGIN, surface, component: 'AbovePrompt', props: BAND as never })
+    expect((await band.findAll({ type: 'Text', text: /^ ?Opens the app: https:\/\/site\.localhost\/$/ })).length).toBe(1)
+    expect(await band.findAll({ type: 'Text', text: /Opens the app.s API/ })).toEqual([])
+    expect(await band.findAll({ type: 'Text', text: /4044|9991|9992/ })).toEqual([])
+    await band.press({ key: 'app' })
+    expect(opened).toEqual([['open', 'https://site.localhost/']])
+  })
+}
+
+for (const surface of ['terminal', 'desktop'] as const) {
   test(`the Dashboard button opens the dashboard in the browser on ${surface}`, async ($, on) => {
     const opened: string[][] = []
     on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
@@ -142,7 +208,13 @@ for (const surface of ['terminal', 'desktop'] as const) {
     on('process.run', ($, e) => {
       const argv = (e as { argv: string[] }).argv
       if (argv[0] === 'open') opened.push(argv)
-      const stdout = argv[0] === 'lsof' ? 'rbt 1 me 3u IPv4 0t0 TCP 127.0.0.1:9871 (LISTEN)' : ''
+      // The dashboard's listener is this project's own process.
+      const stdout =
+        argv[0] === 'lsof'
+          ? 'rbt 7 me 3u IPv4 0t0 TCP 127.0.0.1:9871 (LISTEN)'
+          : argv[0] === 'ps' && argv[2] === 'pid=,command='
+            ? '  7 /w/app/.venv/bin/python /w/app/.venv/bin/rbt dashboard'
+            : ''
       return { value: { exitCode: 0, stdout, stderr: '' } } as never
     })
 
@@ -178,53 +250,6 @@ for (const surface of ['terminal', 'desktop'] as const) {
   })
 }
 
-for (const surface of ['terminal', 'desktop'] as const) {
-  test(`the review table holds the band at the checkpoint until the person answers on ${surface}`, async ($, on) => {
-    const toasts: string[] = []
-    on('session.cwd', () => ({ value: '/w/app' }) as never)
-    on('fs.exists', ($, e) => ({ value: (e as { path: string }).path === '/w/app/.rbtrc' }) as never)
-    on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
-      const { Box } = $.ui.resolve(e)
-
-      return h(Box, {}) as never
-    })
-    on('ui.toast', ($, e) => {
-      toasts.push((e as { text: string }).text)
-      return { value: undefined } as never
-    })
-    on('model.complete', () => ({ value: { isAnswered: false, reason: 'empty-reply' } }) as never)
-    on('prompt.submit', ($, e) => ({ text: e.text }) as never)
-    on('tool.call', () => ({ result: {}, text: 'ok' }) as never)
-    on('clock.now', () => ({ value: 1000 }) as never)
-
-    await $.tool.call({ tool: 'Skill', skill: 'reboot:build' })
-    await $.session.append({
-      message: {
-        type: 'assistant',
-        content: [
-          {
-            type: 'text',
-            text: 'Here is the design.\n\n| State type | State ID | Rule | Method | Kind | Who may call | Scenario |\n| --- | --- | --- | --- | --- | --- | --- |\n| `Room` | room number | booked once per night | `book` | Writer | the app | "A second guest" |\n',
-          },
-        ],
-      },
-      door: 'response',
-      origin: { kind: 'model', model: 'test' },
-      uuid: 'review-1',
-    } as never)
-
-    const waiting = await $.ui.mount({ plugin: PLUGIN, surface, component: 'AbovePrompt', props: BAND as never })
-    expect((await waiting.findAll({ type: 'Text', text: 'Design \u00b7 awaiting your acceptance' })).length).toBe(1)
-    expect(toasts).toEqual(['The design, for your review'])
-    await waiting.unmount()
-
-    // The person's answer, whatever it is, ends the wait.
-    await $.prompt.submit({ text: 'Looks right, go ahead.' } as never)
-    const answered = await $.ui.mount({ plugin: PLUGIN, surface, component: 'AbovePrompt', props: BAND as never })
-    expect(await answered.findAll({ type: 'Text', text: /awaiting your acceptance/ })).toEqual([])
-  })
-}
-
 test('the Reboot logo draws beside Reboot where the surface has Svg; the terminal says Reboot Status', async ($, on) => {
   on('fs.exists', () => ({ value: false }) as never)
   on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
@@ -233,7 +258,7 @@ test('the Reboot logo draws beside Reboot where the surface has Svg; the termina
     return h(Box, {}) as never
   })
   on('tool.call', () => ({ result: {}, text: 'ok' }) as never)
-  await $.tool.call({ tool: 'Skill', skill: 'reboot:build' })
+  await $.tool.call({ tool: 'Skill', skill: 'reboot:app' })
 
   const desktop = await $.ui.mount({ plugin: PLUGIN, surface: 'desktop', component: 'AbovePrompt', props: BAND as never })
   expect((await desktop.findAll({ type: 'Svg' })).length).toBe(1)
@@ -377,89 +402,6 @@ test('a turn waiting on tests in the foreground shows how long they have run', a
   expect(await after.findAll({ type: 'Text', text: /Waiting for the tests/ })).toEqual([])
 })
 
-test("between turns the band shows the run the project's runner records, and its result after", async ($, on) => {
-  let file = JSON.stringify({
-    started_at: '2026-10-08T11:24:00-05:00',
-    finished_at: null,
-    modules: [
-      { name: 'accounts_test', status: 'passed', passed: 114, failed: 0, seconds: 130.1 },
-      { name: 'web_test', status: 'running' },
-    ],
-  })
-  on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
-    const { Box } = $.ui.resolve(e)
-
-    return h(Box, {}) as never
-  })
-  on('clock.now', () => ({ value: Date.parse('2026-10-08T11:30:00-05:00') }) as never)
-  on('session.cwd', () => ({ value: '/w/app' }) as never)
-  on('fs.exists', ($, e) => ({ value: (e as { path: string }).path === '/w/app/.rbtrc' }) as never)
-  on('fs.read', ($, e) => ({ value: (e as { path: string }).path === '/w/app/.reboot/test-run.json' ? file : '' }) as never)
-  on('fs.stat', () => ({ value: { kind: 'file', size: 1, mtimeMs: Date.parse('2026-10-08T11:29:00-05:00') } }) as never)
-  on('ui.status', () => ({ value: undefined }) as never)
-  on('tool.call', () => ({ result: {}, text: 'ok' }) as never)
-  on('process.run', () => ({ value: { exitCode: 0, stdout: '  9 /w/app/.venv/bin/pytest tests/web_test.py', stderr: '' } }) as never)
-
-  await $.tool.call({ tool: 'Bash', command: 'uv run rbt dev run' })
-  await wait(50)
-  const band = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', component: 'AbovePrompt', props: BAND as never })
-  // No history yet: how far, and no time.
-  expect((await band.findAll({ type: 'Text', text: 'So far: 1 of 2 modules, 114 passed, 0 failed\nLeft: 1 module' })).length).toBe(1)
-
-  file = file.replace('"finished_at":null', '"finished_at":"2026-10-08T11:31:00-05:00"').replace('"status":"running"', '"status":"failed","seconds":300')
-  await $.tool.call({ tool: 'Bash', command: 'uv run rbt dev run' })
-  await wait(50)
-  const after = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', component: 'AbovePrompt', props: BAND as never })
-  expect((await after.findAll({ type: 'Text', text: /^Done: 2 modules, 114 passed, 1 failed \(web_test\)\nTook 7m 00s, finished at \d+:31$/ })).length).toBe(1)
-})
-
-test('a recorded run killed mid-way shows as stopped within seconds, not as still running', async ($, on) => {
-  const file = JSON.stringify({
-    started_at: '2026-10-08T11:24:00-05:00',
-    finished_at: null,
-    modules: [
-      { name: 'accounts_test', status: 'passed', passed: 114, failed: 0, seconds: 130.1 },
-      { name: 'web_test', status: 'running' },
-    ],
-  })
-  let now = Date.parse('2026-10-08T11:30:00-05:00')
-  let ps = '  9 /w/app/.venv/bin/pytest tests/web_test.py'
-  // The store keeps when the band last saw the run in ps.
-  const store = new Map<string, unknown>()
-  on('store.get', ($, e) => ({ value: store.get((e as { key: string }).key) ?? null }) as never)
-  on('store.set', ($, e) => {
-    store.set((e as { key: string }).key, (e as { value: unknown }).value)
-    return { value: undefined } as never
-  })
-  on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
-    const { Box } = $.ui.resolve(e)
-
-    return h(Box, {}) as never
-  })
-  on('clock.now', () => ({ value: now }) as never)
-  on('session.cwd', () => ({ value: '/w/app' }) as never)
-  on('fs.exists', ($, e) => ({ value: (e as { path: string }).path === '/w/app/.rbtrc' }) as never)
-  on('fs.read', ($, e) => ({ value: (e as { path: string }).path === '/w/app/.reboot/test-run.json' ? file : '' }) as never)
-  on('fs.stat', () => ({ value: { kind: 'file', size: 1, mtimeMs: Date.parse('2026-10-08T11:29:00-05:00') } }) as never)
-  on('ui.status', () => ({ value: undefined }) as never)
-  on('tool.call', () => ({ result: {}, text: 'ok' }) as never)
-  on('process.run', () => ({ value: { exitCode: 0, stdout: ps, stderr: '' } }) as never)
-
-  await $.tool.call({ tool: 'Bash', command: 'uv run rbt dev run' })
-  await wait(50)
-  const band = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', component: 'AbovePrompt', props: BAND as never })
-  expect((await band.findAll({ type: 'Text', text: 'So far: 1 of 2 modules, 114 passed, 0 failed\nLeft: 1 module' })).length).toBe(1)
-
-  // Killed: gone from ps, and its file never got an end.
-  ps = ''
-  now += 20_000
-  await $.tool.call({ tool: 'Bash', command: 'uv run rbt dev run' })
-  await wait(50)
-  const after = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', component: 'AbovePrompt', props: BAND as never })
-  expect((await after.findAll({ type: 'Text', text: /^Stopped: 1 of 2 modules, 114 passed, 0 failed\nRan 6m 00s, stopped at \d+:30$/ })).length).toBe(1)
-  expect(await after.findAll({ type: 'Text', text: /So far/ })).toEqual([])
-})
-
 test('narration is summarized at most once per gap, and not while the band is hidden', async ($, on) => {
   let summaries = 0
   on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
@@ -485,7 +427,7 @@ test('narration is summarized at most once per gap, and not while the band is hi
       uuid,
     } as never)
 
-  await $.tool.call({ tool: 'Skill', skill: 'reboot:build' })
+  await $.tool.call({ tool: 'Skill', skill: 'reboot:app' })
   await narrate('Now writing the servicers for the rooms and the bookings, one method at a time.', 'n-1')
   await narrate('Now writing the authorizers for every servicer, the rules from the design.', 'n-2')
   await wait(50)
@@ -598,33 +540,6 @@ test('a deploy address that never answers shows no button, and is forgotten', as
   expect(await band.findAll({ type: 'Button', text: /Cloud|Site/ })).toEqual([])
 })
 
-test("a Read of a Reboot skill's SKILL.md starts the task as the Skill call would, in a Reboot project only", async ($, on) => {
-  let cwd = '/w/other'
-  on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
-    const { Box } = $.ui.resolve(e)
-
-    return h(Box, {}) as never
-  })
-  on('tool.call', () => ({ result: {}, text: 'ok' }) as never)
-  on('session.cwd', () => ({ value: cwd }) as never)
-  on('fs.exists', ($, e) => ({ value: (e as { path: string }).path === '/w/app/.rbtrc' }) as never)
-  on('fs.list', () => ({ value: [] }) as never)
-  on('clock.now', () => ({ value: 1000 }) as never)
-  const SKILL = '/u/.claude/plugins/cache/reboot-plugin/reboot/0.4.1/skills/build/SKILL.md'
-
-  // The plugin's own repository, say: no project, so nothing starts.
-  await $.tool.call({ tool: 'Read', file_path: SKILL })
-  const outside = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', component: 'AbovePrompt', props: BAND as never })
-  expect(await outside.findAll({ text: /Reboot/ })).toEqual([])
-  await outside.unmount()
-
-  cwd = '/w/app'
-  await $.tool.call({ tool: 'Read', file_path: SKILL })
-  await $.tool.call({ tool: 'Write', file_path: '/w/app/api/app/v1/app.py', content: '' })
-  const band = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', component: 'AbovePrompt', props: BAND as never })
-  expect((await band.findAll({ type: 'Text', text: 'Design \u00b7 ' })).length).toBe(1)
-})
-
 test("the band lets a project go once its .rbtrc is gone, and follows the session to another", async ($, on) => {
   let cwd = '/w/a'
   let projects = ['/w/a/.rbtrc', '/w/b/.rbtrc']
@@ -642,20 +557,17 @@ test("the band lets a project go once its .rbtrc is gone, and follows the sessio
   on('clock.now', () => ({ value: 1000 }) as never)
   const mount = () => $.ui.mount({ plugin: PLUGIN, surface: 'terminal', component: 'AbovePrompt', props: BAND as never })
 
-  await $.tool.call({ tool: 'Skill', skill: 'reboot:build' })
   await $.tool.call({ tool: 'Write', file_path: '/w/a/api/app/v1/app.py', content: '' })
   const inA = await mount()
-  expect((await inA.findAll({ type: 'Text', text: 'Design \u00b7 ' })).length).toBe(1)
+  expect((await inA.findAll({ type: 'Text', text: /^Reboot Status$/ })).length).toBe(1)
   await inA.unmount()
 
-  // The session moves to another project: A's task is not B's.
+  // The session moves to another project.
   cwd = '/w/b'
   await $.tool.call({ tool: 'Bash', command: 'ls' })
   await $.tool.call({ tool: 'Bash', command: 'uv run rbt dev run' })
   await wait(50)
   const inB = await mount()
-  expect(await inB.findAll({ type: 'Text', text: 'Design \u00b7 ' })).toEqual([])
-  expect(await inB.findAll({ type: 'Text', text: 'Prove \u00b7 ' })).toEqual([])
   expect((await inB.findAll({ type: 'Text', text: /^Reboot Status$/ })).length).toBe(1)
   await inB.unmount()
 
@@ -680,7 +592,9 @@ test('the poll runs on one interval, and stops when the session ends', async ($,
   on('fs.exists', ($, e) => ({ value: (e as { path: string }).path === '/w/app/.rbtrc' }) as never)
   on('fs.read', () => ({ value: '' }) as never)
   on('process.run', ($, e) => {
-    if ((e as { argv: string[] }).argv[0] === 'ps') polls++
+    // One process list per poll: the parents' list beside it is not counted.
+    const argv = (e as { argv: string[] }).argv
+    if (argv[0] === 'ps' && argv[2] === 'pid=,command=') polls++
     return { value: { exitCode: 0, stdout: '', stderr: '' } } as never
   })
   const start = { cwd: '/w/app', surface: 'terminal', isInteractive: true } as never
@@ -702,42 +616,34 @@ test('the poll runs on one interval, and stops when the session ends', async ($,
   expect(polls).toBe(ended)
 })
 
-test("a store that rejects the build's read once is asked again at the next poll", async ($, on) => {
+test("a store that rejects the deploy's read once is asked again at the next poll, then no more", async ($, on) => {
   const clock = mock.clock(on)
   // The engine beneath: the session starts and ends, the command registers.
   on('command.register', () => ({ value: { command: 'reboot-progress' } }) as never)
   on('session.start', ($, e) => ({ cwd: (e as { cwd: string }).cwd }) as never)
   on('session.end', ($, e) => ({ sessionId: (e as { sessionId: string }).sessionId }) as never)
-  let rejected = 0
-  on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
-    const { Box } = $.ui.resolve(e)
-
-    return h(Box, {}) as never
-  })
+  let asked = 0
   on('session.cwd', () => ({ value: '/w/app' }) as never)
   on('fs.exists', ($, e) => ({ value: (e as { path: string }).path === '/w/app/.rbtrc' }) as never)
   on('fs.read', () => ({ value: '' }) as never)
   on('process.run', () => ({ value: { exitCode: 0, stdout: '', stderr: '' } }) as never)
   on('store.get', ($, e, next) => {
     const key = (e as { key: string }).key
-    if (key === 'build:/w/app' && rejected === 0) {
-      rejected++
-      return next(e) // beneath the test's hooks the bottom one rejects
-    }
-    return { value: key === 'build:/w/app' ? { kind: 'build', step: 1, isDone: false } : null } as never
+    if (key !== 'deploy:/w/app') return { value: null } as never
+    asked++
+    // Beneath the test's hooks the bottom one rejects.
+    return asked === 1 ? next(e) : ({ value: null } as never)
   })
-  const mount = () => $.ui.mount({ plugin: PLUGIN, surface: 'terminal', component: 'AbovePrompt', props: BAND as never })
 
   await $.session.start({ cwd: '/w/app', surface: 'terminal', isInteractive: true } as never)
   await clock.settle()
-  expect(rejected).toBe(1)
-  const first = await mount()
-  expect(await first.findAll({ type: 'Text', text: 'Design \u00b7 ' })).toEqual([])
-  await first.unmount()
+  expect(asked).toBe(1)
 
   await clock.advance(5000)
-  const band = await mount()
-  expect((await band.findAll({ type: 'Text', text: 'Design \u00b7 ' })).length).toBe(1)
+  expect(asked).toBe(2)
+
+  await clock.advance(5000)
+  expect(asked).toBe(2)
 })
 
 test("a background test run's output over 4 MiB still says how far it is", async ($, on) => {
@@ -775,3 +681,67 @@ test("a background test run's output over 4 MiB still says how far it is", async
   const band = await $.ui.mount({ plugin: PLUGIN, surface: 'terminal', component: 'AbovePrompt', props: BAND as never })
   expect((await band.findAll({ type: 'Text', text: 'Waiting for the tests to finish: 42% done' })).length).toBe(1)
 })
+
+for (const surface of ['terminal', 'desktop'] as const) {
+  test(`a crashed app keeps its API button, marked, with why on hover and in a toast, on ${surface}`, async ($, on) => {
+    const toasts: string[] = []
+    let isCrashed = false
+    const clock = mock.clock(on)
+    on('session.start', ($, e) => ({ cwd: (e as { cwd: string }).cwd }) as never)
+    on('command.register', () => ({ value: { command: 'reboot-progress' } }) as never)
+    on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
+      const { Box } = $.ui.resolve(e)
+
+      return h(Box, {}) as never
+    })
+    on('session.cwd', () => ({ value: '/w/app' }) as never)
+    on('fs.exists', ($, e) => ({ value: (e as { path: string }).path === '/w/app/.rbtrc' }) as never)
+    on('fs.read', () => ({ value: '' }) as never)
+    on('ui.status', () => ({ value: undefined }) as never)
+    on('ui.toast', ($, e) => {
+      toasts.push((e as { text: string }).text)
+      return { value: undefined } as never
+    })
+    on('process.run', ($, e) => {
+      const argv = (e as { argv: string[] }).argv
+      const stdout =
+        argv[0] === 'lsof'
+          ? isCrashed
+            ? ''
+            : 'envoy 8 me 21u IPv4 0x2 0t0 TCP *:9991 (LISTEN)'
+          : argv[0] === 'ps' && argv[2] === 'pid=,command='
+            ? '  7 /w/app/.venv/bin/python /w/app/.venv/bin/rbt dev run --no-chaos\n  8 /bin/envoy -c /tmp/x/envoy.yaml'
+            : argv[0] === 'ps'
+              ? '  7 1\n  8 7'
+              : argv[0] === 'tail' && argv.at(-1) === '/tmp/d1.output'
+                ? [
+                    'Application is serving traffic ...',
+                    'Application modified; restarting ... ',
+                    'Traceback (most recent call last):',
+                    '  File "/w/app/backend/src/main.py", line 12, in <module>',
+                    'NameError: name \'Guest\' is not defined',
+                    'Application exited unexpectedly (with exit status 1) ... waiting for modification',
+                  ].join('\n')
+                : ''
+      return { value: { exitCode: 0, stdout, stderr: '' } } as never
+    })
+    on('tool.call', () => ({ result: {}, text: 'Command running in background with ID: d1\nOutput is being written to: /tmp/d1.output' }) as never)
+
+    // The backend, sent to the background, serves; then the app crashes.
+    await $.session.start({ cwd: '/w/app', surface, isInteractive: true } as never)
+    await $.tool.call({ tool: 'Bash', command: 'uv run rbt dev run --no-chaos', run_in_background: true } as never)
+    await clock.settle()
+    const serving = await $.ui.mount({ plugin: PLUGIN, surface, component: 'AbovePrompt', props: BAND as never })
+    expect((await serving.findAll({ type: 'Text', text: /^ ?Opens the app’s API: http:\/\/localhost:9991\/$/ })).length).toBe(1)
+    await serving.unmount()
+
+    isCrashed = true
+    await clock.advance(5000)
+    await clock.settle()
+    const band = await $.ui.mount({ plugin: PLUGIN, surface, component: 'AbovePrompt', props: BAND as never })
+    const why = "NameError: name 'Guest' is not defined (backend/src/main.py:12)"
+    expect((await band.findAll({ type: 'Text', text: `● ` })).length).toBe(1)
+    expect((await band.findAll({ type: 'Text', text: new RegExp(`The API is down: ${why.replace(/[()]/g, '\\$&')}$`) })).length).toBe(1)
+    expect(toasts).toContain(`Reboot API down: ${why}`)
+  })
+}

@@ -17,8 +17,8 @@
     },
     {
       "name": "reboot-progress",
-      "version": "0.3.5",
-      "description": "Claude Code only: a band above the prompt with what Claude is working on, the Reboot build's progress, buttons for the dashboard and the app, how far a test run or a deploy is, and toasts when the app or the dashboard starts or stops.",
+      "version": "0.4.1",
+      "description": "Claude Code only: a band above the prompt with what Claude is working on, buttons for the dashboard, the app and its API (and why the API is down), how far a test run or a deploy is, and toasts when the API or the dashboard starts or stops.",
       "author": {
         "name": "Reboot",
         "email": "team@reboot.dev",

@@ -1,115 +1,40 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import {
-  advanceTask,
   appLinks,
-  asTask,
   backendPort,
   dashboardPort,
-  beginTask,
-  commandKind,
-  describeTask,
-  finishTurn,
-  lineStage,
   listeningPorts,
+  API_START_MS,
+  apiTrouble,
+  devRunState,
+  isDevRunning,
+  applicationName,
+  devConfig,
+  portlessRoutes,
+  rbtrcFlags,
+  isRebootCommand,
+  isRebootSkill,
+  parentsIn,
+  projectPorts,
   vitePortOf,
   observe,
-  skillKind,
-  skillRead,
-  stepOf,
-  taskAfterPrompt,
   STOP_POLLS,
   UNWATCHED,
 } from './progress'
 import type { Watch } from './progress'
-import type { Task, TaskKind } from './progress'
-
-const at = (kind: TaskKind, step: number, extra: Partial<Task> = {}): Task => ({
-  kind,
-  step,
-  isDone: false,
-  ...extra,
-})
-
-const P = '/work/todo-list'
-const write = (path: string, text = '') => stepOf({ tool: 'Write', file_path: `${P}/${path}`, text })
-const bash = (command: string) => stepOf({ tool: 'Bash', command })
-
-describe('lineStage', () => {
-  const planning = { step: 0, isDone: false }
-  const backend = { step: 3, isDone: false }
-
-  test("a test run is Prove, even while the task is still at Planning", () => {
-    expect(lineStage(planning, { isDeploying: false, isTestLine: true })).toBe('Prove')
-  })
-
-  test('without a task under way, a test run has no stage', () => {
-    expect(lineStage(null, { isDeploying: false, isTestLine: true })).toBe(null)
-    expect(lineStage({ step: 0, isDone: true }, { isDeploying: false, isTestLine: true })).toBe(null)
-  })
-
-  test("otherwise the task's own stage, and none without a task under way", () => {
-    expect(lineStage(planning, { isDeploying: false, isTestLine: false })).toBe('Design')
-    expect(lineStage(backend, { isDeploying: false, isTestLine: false })).toBe('Prove')
-    expect(lineStage({ step: 3, isDone: true }, { isDeploying: false, isTestLine: false })).toBe(null)
-    expect(lineStage(null, { isDeploying: false, isTestLine: false })).toBe(null)
-  })
-
-  test("a first build is Design through its screens, the prototype the user reviews", () => {
-    const at = (step: number) => lineStage({ step, isDone: false, kind: 'build' }, { isDeploying: false, isTestLine: false })
-    expect([at(2), at(3), at(4), at(5)]).toEqual(['Design', 'Design', 'Design', 'Design'])
-    expect([at(6), at(7)]).toEqual(['Prove', 'Prove'])
-    expect(lineStage({ step: 3, isDone: false, kind: 'feature' }, { isDeploying: false, isTestLine: false })).toBe('Prove')
-  })
-
-  test('a deploy is Promote, over everything else', () => {
-    expect(lineStage(planning, { isDeploying: true, isTestLine: true })).toBe('Promote')
-  })
-})
-
-describe('stepOf', () => {
-  test('build skills open the Design step', () => {
-    expect(stepOf({ tool: 'Skill', skill: 'reboot:build' })).toBe(0)
-    expect(stepOf({ tool: 'Skill', skill: 'reboot:web-app' })).toBe(0)
-    expect(stepOf({ tool: 'Skill', skill: 'reboot:run' })).toBe(null)
-  })
-
-  test('paths map to the build steps', () => {
-    expect(write('api/todo_list/v1/todo_list.py')).toBe(1)
-    expect(write('backend/src/main.py')).toBe(2)
-    expect(write('backend/src/servicers/todo_list.py', 'async def add(self): ...')).toBe(3)
-    expect(write('backend/src/servicers/todo_list.py', 'def authorizer(self):')).toBe(4)
-    expect(write('frontend/mcp/board/App.tsx')).toBe(5)
-    expect(write('web/src/pages/Home.tsx')).toBe(5)
-    expect(write('tests/todo_list_test.py')).toBe(6)
-    // The spec, written right after Planning, is not Tests.
-    expect(write('tests/add.feature')).toBe(null)
-  })
-
-  test('generated code is not evidence', () => {
-    expect(write('backend/api/todo_list/v1/todo_list_rbt.py')).toBe(null)
-    expect(write('frontend/api/todo_list/v1/todo_list_rbt_react.ts')).toBe(null)
-    expect(write('web/src/api/todo_list/v1/todo_list_rbt_web.ts')).toBe(null)
-  })
-
-  test('commands map to the build steps', () => {
-    expect(bash('uv run rbt generate')).toBe(2)
-    expect(bash('uv run pytest tests')).toBe(6)
-    expect(bash('uv run rbt dev run --no-chaos')).toBe(7)
-    expect(bash('ls')).toBe(null)
-  })
-})
 
 describe('links', () => {
   const ports = (...p: number[]) => new Set(p)
+  // An older project: plain ports, the SPA served by its own Vite.
+  const OLD = { rbtrc: 'dev run --python\n', devCommand: null, routes: [], vitePort: 5273, hasWebApp: true }
+  const MCP = { ...OLD, vitePort: 4444, hasWebApp: false }
 
   test('the dashboard, while it listens', () => {
-    expect(appLinks(ports(9871), { backendPort: 9991, dashboardPort: 9871, vitePort: 5273, hasWebApp: true }).dashboard).toBe(
-      'http://127.0.0.1:9871/',
-    )
-    expect(appLinks(ports(), { backendPort: 9991, dashboardPort: 9871, vitePort: 5273, hasWebApp: true }).dashboard).toBe(null)
+    expect(appLinks(ports(9871), OLD).dashboard).toBe('http://127.0.0.1:9871/')
+    expect(appLinks(ports(), OLD).dashboard).toBe(null)
     // Another project's dashboard on the default port is not this one's.
-    expect(appLinks(ports(9871), { backendPort: 9991, dashboardPort: 9872, vitePort: 5273, hasWebApp: true }).dashboard).toBe(null)
+    expect(appLinks(ports(9871), { ...OLD, rbtrc: 'dashboard --port=9872\n' }).dashboard).toBe(null)
   })
 
   test("the dashboard's port is the project's .rbtrc's", () => {
@@ -139,14 +64,182 @@ describe('links', () => {
     expect(vitePortOf(lsof, ps.replace(/^ {2}102 .*$/m, ''), '/w/app')).toBe(null)
   })
 
-  test("a web app's page, or an MCP UI's setup wizard, while it serves", () => {
-    expect(appLinks(ports(5273), { backendPort: 9991, dashboardPort: 9871, vitePort: 5273, hasWebApp: true }).app).toBe(
-      'http://localhost:5273/',
+  test("an older project's app is its Vite's page, while it serves", () => {
+    expect(appLinks(ports(5273), OLD).app).toBe('http://localhost:5273/')
+    expect(appLinks(ports(9991), { ...OLD, vitePort: null }).app).toBe(null)
+    // An MCP UI alone has no page of its own: its backend is the API.
+    expect(appLinks(ports(9991), MCP).app).toBe(null)
+  })
+
+  test("the API, the backend's root while it listens", () => {
+    expect(appLinks(ports(9991), MCP).api).toBe('http://localhost:9991/')
+    expect(appLinks(ports(9991, 5273), OLD).api).toBe('http://localhost:9991/')
+    expect(appLinks(ports(9992), MCP).api).toBe(null)
+    expect(appLinks(ports(), MCP).backendUrl).toBe('http://localhost:9991/')
+  })
+
+  // The reboot-site project's .rbtrc: portless by default, plain ports on 9992.
+  const RBTRC = [
+    'dev run --python',
+    'dev run --default-config=portless',
+    'dev run:portless --portless',
+    'dev run:portless --frontend-url=https://frontend-reboot-site.localhost',
+    'dev run:portless --web-app',
+    'dev run:ports --port=9992',
+    'dev run:ports --frontend-url=http://localhost:5173',
+    'dev run:ports --web-app',
+    'dashboard --default-config=portless',
+    'dashboard:portless --portless',
+    'dev run --application-name=reboot-site',
+    'dev expunge --application-name=reboot-site',
+  ].join('\n')
+  const DEV = '40854 /w/site/.venv/bin/python /w/site/.venv/bin/rbt dev run --no-chaos'
+  const ROUTES = portlessRoutes(
+    JSON.stringify([
+      { hostname: 'frontend-reboot-site.localhost', port: 4044, pid: 18705 },
+      { hostname: 'reboot-site.localhost', port: 53072, pid: 0 },
+      { hostname: 'dashboard-reboot-site.localhost', port: 53100, pid: 0 },
+      { hostname: 'pb2.localhost', port: 9610, pid: 0 },
+    ]),
+  )
+  const SITE = { rbtrc: RBTRC, devCommand: DEV, routes: ROUTES, vitePort: 4044, hasWebApp: true }
+
+  test("under portless, the app and the dashboard are their portless names, and the web app is the backend's root", () => {
+    const links = appLinks(ports(53072, 53100, 4044), SITE)
+    expect(links.app).toBe('https://reboot-site.localhost/')
+    expect(links.api).toBe('https://reboot-site.localhost/')
+    expect(links.dashboard).toBe('https://dashboard-reboot-site.localhost/')
+    expect(links.isWebAppOnBackend).toBe(true)
+    // A route whose port this project doesn't hold (a stale alias) serves nothing of it.
+    expect(appLinks(ports(4044), SITE)).toMatchObject({ app: null, api: null, dashboard: null })
+    // Down or starting, the API's address is still its portless name.
+    expect(appLinks(ports(), SITE).backendUrl).toBe('https://reboot-site.localhost/')
+  })
+
+  test('--config=ports runs the same app on its plain port, the web app still at the root', () => {
+    const plain = { ...SITE, devCommand: `${DEV} --config=ports`, routes: [] }
+    expect(appLinks(ports(9992, 5173), plain)).toMatchObject({
+      app: 'http://localhost:9992/',
+      api: 'http://localhost:9992/',
+      backendUrl: 'http://localhost:9992/',
+    })
+  })
+
+  test('.rbtrc flags, by config', () => {
+    expect(devConfig(RBTRC, DEV)).toBe('portless')
+    expect(devConfig(RBTRC, `${DEV} --config=ports`)).toBe('ports')
+    expect(devConfig('dev run --python', null)).toBe(null)
+    expect(applicationName(RBTRC)).toBe('reboot-site')
+    expect(backendPort(RBTRC, 'ports')).toBe(9992)
+    expect(backendPort(RBTRC, 'portless')).toBe(9991)
+    expect(rbtrcFlags(RBTRC, 'dev run', 'portless')).toContain('--portless')
+    expect(rbtrcFlags(RBTRC, 'dev run', 'ports')).not.toContain('--portless')
+    expect(portlessRoutes('not json')).toEqual([])
+    expect(portlessRoutes('[{"hostname": 1}]')).toEqual([])
+  })
+})
+
+describe("the project's own ports", () => {
+  // Rbt's Envoy runs from a temporary directory: its parents name the project.
+  const ps = [
+    '  30740 /bin/uv run rbt dashboard',
+    '  30748 /w/app/.venv/bin/python /w/app/.venv/bin/rbt dashboard',
+    '  30768 /w/app/.venv/bin/python -m reboot.dashboard.backend.main',
+    '  30787 /bin/envoy -c /tmp/tmphq/envoy.yaml',
+    '  36664 /w/other/.venv/bin/python /w/other/.venv/bin/rbt dashboard',
+    '  36670 /w/other/.venv/bin/python -m reboot.dashboard.backend.main',
+    '  36680 /bin/envoy -c /tmp/tmp5h/envoy.yaml',
+    '  97086 /w/app/.venv/bin/python /w/app/backend/src/main.py',
+    '  97114 /bin/envoy -c /tmp/tmpkx/envoy.yaml',
+    '    637 /System/ControlCenter',
+  ].join('\n')
+  const tree = parentsIn(
+    ['30740 1', '30748 30740', '30768 30748', '30787 30768', '36664 1', '36670 36664', '36680 36670', '97086 1', '97114 97086', '637 1']
+      .map(l => `  ${l}`)
+      .join('\n'),
+  )
+  const lsof = [
+    'envoy 30787 me 21u IPv4 0xe 0t0 TCP *:9871 (LISTEN)',
+    'envoy 36680 me 21u IPv4 0x3 0t0 TCP *:9872 (LISTEN)',
+    'envoy 97114 me 21u IPv4 0x2 0t0 TCP *:9991 (LISTEN)',
+    'ControlCe 637 me 11u IPv4 0x9 0t0 TCP *:5000 (LISTEN)',
+  ].join('\n')
+
+  test("a port held by Envoy under this project's rbt", () => {
+    expect([...projectPorts(lsof, ps, tree, '/w/app')].sort()).toEqual([9871, 9991])
+  })
+
+  test("another project's dashboard, on a port this one might use, is not this one's", () => {
+    expect([...projectPorts(lsof, ps, tree, '/w/other')]).toEqual([9872])
+    expect([...projectPorts(lsof, ps, tree, '/w/ap')]).toEqual([])
+  })
+
+  test('a process with no parents known counts only by its own command', () => {
+    expect([...projectPorts(lsof, ps, new Map(), '/w/app')]).toEqual([])
+  })
+})
+
+describe("the API's health under rbt dev run", () => {
+  const crash = [
+    '\x1b[32mStarting application with name "app"...\x1b[0m',
+    'Application is serving traffic ...',
+    'Application modified; restarting ... ',
+    'Restarting application with name "app"...',
+    'Traceback (most recent call last):',
+    '  File "/w/app/.venv/lib/python3.12/site-packages/reboot/aio/applications.py", line 900, in run',
+    '  File "/w/app/backend/src/main.py", line 12, in <module>',
+    '    from servicers.guest import GuestServicer',
+    '  File "/w/app/backend/src/servicers/guest.py", line 3, in <module>',
+    '    from reboot.api import Nope',
+    '  File "/w/app/.venv/lib/python3.12/site-packages/reboot/api/__init__.py", line 1, in <module>',
+    "ImportError: cannot import name 'Nope' from 'reboot.api'",
+    '',
+    '\x1b[33mApplication exited unexpectedly (with exit status 1) ... waiting for modification\x1b[0m',
+    '',
+  ].join('\n')
+
+  test('a crash: the exception and the project file it came from', () => {
+    expect(devRunState(crash, '/w/app')).toEqual({
+      state: 'down',
+      reason: "ImportError: cannot import name 'Nope' from 'reboot.api' (backend/src/servicers/guest.py:3)",
+    })
+  })
+
+  test('with no traceback, the message itself', () => {
+    const incompatible =
+      'Application is serving traffic ...\nBackwards incompatibility encountered (see `--on-backwards-incompatibility` for more info) ... waiting for modification, or hit `x` to expunge\n'
+    expect(devRunState(incompatible, '/w/app')).toEqual({
+      state: 'down',
+      reason: 'Backwards incompatibility encountered (see `--on-backwards-incompatibility` for more info)',
+    })
+  })
+
+  test('the last word wins: a restart after a crash is starting, then serving', () => {
+    expect(devRunState(`${crash}Application modified; restarting ... \n`, '/w/app')).toEqual({ state: 'starting', reason: null })
+    expect(devRunState(`${crash}Application modified; restarting ... \nApplication is serving traffic ...\n`, '/w/app')?.state).toBe(
+      'serving',
     )
-    expect(appLinks(ports(9991), { backendPort: 9991, dashboardPort: 9871, vitePort: null, hasWebApp: true }).app).toBe(null)
-    expect(appLinks(ports(9991), { backendPort: 9991, dashboardPort: 9871, vitePort: 4444, hasWebApp: false }).app).toBe(
-      'http://localhost:9991/',
-    )
+    expect(devRunState('Installing dependencies\n', '/w/app')).toBe(null)
+  })
+
+  test("only this project's rbt dev run counts", () => {
+    const ps = '  12 /bin/uv run rbt dev run --no-chaos\n  13 /w/app/.venv/bin/python /w/app/.venv/bin/rbt dev run --no-chaos'
+    expect(isDevRunning(ps, '/w/app')).toBe(true)
+    expect(isDevRunning(ps, '/w/other')).toBe(false)
+    expect(isDevRunning('  14 /w/app/.venv/bin/python /w/app/.venv/bin/rbt dashboard', '/w/app')).toBe(false)
+  })
+
+  test('serving, or no dev run at all, is no trouble', () => {
+    const base = { output: crash, dir: '/w/app', unservedSince: 0, now: 0 }
+    expect(apiTrouble({ ...base, isServing: true, isDevRunning: true })).toBe(null)
+    expect(apiTrouble({ ...base, isServing: false, isDevRunning: false })).toBe(null)
+    expect(apiTrouble({ ...base, isServing: false, isDevRunning: true })?.state).toBe('down')
+  })
+
+  test('with no output to read, starting for a minute, then down with no reason', () => {
+    const base = { isServing: false, isDevRunning: true, output: null, dir: '/w/app', unservedSince: 1000 }
+    expect(apiTrouble({ ...base, now: 1000 + API_START_MS - 1 })).toEqual({ state: 'starting', reason: null })
+    expect(apiTrouble({ ...base, now: 1000 + API_START_MS })).toEqual({ state: 'down', reason: null })
   })
 })
 
@@ -159,101 +252,17 @@ describe('ports', () => {
   })
 })
 
-describe('what starts a task', () => {
-  test('skills and typed slash commands name a kind', () => {
-    expect(skillKind('reboot:app')).toBe('build')
-    expect(skillKind('reboot:web-app')).toBe('build')
-    expect(skillKind('reboot:feature')).toBe('feature')
-    expect(skillKind('reboot:run')).toBe(null)
-    expect(commandKind('/reboot:app build a user friendly interface to Google Analytics')).toBe('build')
-    expect(commandKind('  /reboot:feature add transfers')).toBe('feature')
-    expect(commandKind('/reboot:run')).toBe(null)
-    expect(commandKind('/app build it')).toBe(null)
-    expect(commandKind('please /reboot:app')).toBe(null)
-  })
-
-  test("a Reboot skill's SKILL.md, read, names the skill", () => {
-    expect(skillRead('/u/.claude/plugins/cache/reboot-plugin/reboot/0.4.1/skills/build/SKILL.md')).toBe('build')
-    expect(skillRead('/u/projects/reboot-plugin/skills/web-app/SKILL.md')).toBe('web-app')
-    expect(skillKind(skillRead('/u/projects/reboot-plugin/skills/feature/SKILL.md')!)).toBe('feature')
-    // Another plugin's skill, a reference beside a skill, or a skill's other file: none.
-    expect(skillRead('/u/.claude/plugins/cache/other/skills/build/SKILL.md')).toBe(null)
-    expect(skillRead('/u/projects/reboot-plugin/skills/build/references/flywheel.md')).toBe(null)
-    expect(skillRead('/u/projects/reboot-plugin/skills/build/SKILL.md.bak')).toBe(null)
-  })
-
-  test('a skill starts a task unless one is under way in this session', () => {
-    expect(beginTask(null, 'build')).toEqual(at('build', 0))
-    // The build flow calls the feature skill for its spec: still the build.
-    expect(beginTask(at('build', 1), 'feature')).toEqual(at('build', 1))
-    expect(beginTask(at('build', 7, { isDone: true }), 'feature')).toEqual(at('feature', 0))
-    expect(beginTask(at('build', 6, { isRestored: true }), 'build')).toEqual(at('build', 0))
-  })
-
-  test('a prompt for new work starts a task; a follow-up keeps it', () => {
-    const building = at('build', 3)
-    expect(taskAfterPrompt(building, 'same')).toBe(building)
-    expect(taskAfterPrompt(building, null)).toBe(building)
-    // "yes, build it" read as new work of the same kind: keep the build.
-    expect(taskAfterPrompt(building, 'build')).toBe(building)
-    // A different kind of work: a new task.
-    expect(taskAfterPrompt(building, 'fix')).toEqual(at('fix', 0))
-    // A finished task stays, Done, through follow-ups ("continue").
-    const done = at('feature', 6, { isDone: true })
-    expect(taskAfterPrompt(done, 'same')).toBe(done)
-    // After a finished task, or with none, new work of any kind starts one.
-    expect(taskAfterPrompt(at('feature', 6, { isDone: true }), 'feature')).toEqual(at('feature', 0))
-    expect(taskAfterPrompt(null, 'feature')).toEqual(at('feature', 0))
-  })
-
-  test('the current task is described for the summary', () => {
-    expect(describeTask(null)).toBe('none')
-    expect(describeTask(at('fix', 3))).toBe('fixing a bug, at the backend step')
-    expect(describeTask(at('build', 7, { isDone: true }))).toBe('none')
-  })
-})
-
-describe('how a task moves', () => {
-  test('evidence moves a task forward only, and starts none', () => {
-    expect(advanceTask(at('build', 4), 2)).toEqual(at('build', 4))
-    expect(advanceTask(at('build', 1), 3)).toEqual(at('build', 3))
-    expect(advanceTask(null, 3)).toBe(null)
-    expect(advanceTask(at('build', 7, { isDone: true }), 3)).toEqual(at('build', 7, { isDone: true }))
-  })
-
-  test("a build's tests count once the backend exists, Launch once the screens do", () => {
-    // The spec's test module, or the @wip spec run, right after planning.
-    expect(advanceTask(at('build', 1), 6)).toEqual(at('build', 1))
-    expect(advanceTask(at('build', 3), 6)).toEqual(at('build', 6))
-    // The servers started mid-build to check the backend.
-    expect(advanceTask(at('build', 3), 7)).toEqual(at('build', 3))
-    expect(advanceTask(at('build', 5), 7)).toEqual(at('build', 7))
-  })
-
-  test("a feature or fix tests once it changed code, and Launch after its tests", () => {
-    expect(advanceTask(at('fix', 0), 6)).toEqual(at('fix', 0))
-    expect(advanceTask(at('fix', 3), 6)).toEqual(at('fix', 6))
-    expect(advanceTask(at('feature', 5), 7)).toEqual(at('feature', 5))
-    expect(advanceTask(at('feature', 6), 7)).toEqual(at('feature', 7))
-  })
-
-  test('a task restored from an earlier session takes the first evidence as true', () => {
-    expect(advanceTask(at('build', 6, { isRestored: true }), 5)).toEqual(at('build', 5))
-  })
-
-  test('a turn that ends at the last step finishes the task', () => {
-    expect(finishTurn(at('build', 7))).toEqual(at('build', 7, { isDone: true }))
-    expect(finishTurn(at('build', 6))).toEqual(at('build', 6))
-    expect(finishTurn(at('fix', 6))).toEqual(at('fix', 6, { isDone: true }))
-    expect(finishTurn(at('feature', 5))).toEqual(at('feature', 5))
-    expect(finishTurn(null)).toBe(null)
-  })
-
-  test('a stored task is restored; one stored before kinds is a build', () => {
-    expect(asTask({ kind: 'fix', step: 3, isDone: false })).toEqual(at('fix', 3))
-    expect(asTask({ step: 2, isDone: false })).toEqual(at('build', 2))
-    expect(asTask({ step: 99, isDone: false })).toBe(null)
-    expect(asTask('nonsense')).toBe(null)
+describe('what puts Reboot work in view', () => {
+  test("any of the Reboot plugin's skills, and a typed /reboot: command", () => {
+    expect(isRebootSkill('reboot:app')).toBe(true)
+    expect(isRebootSkill('reboot:look')).toBe(true)
+    expect(isRebootSkill('app')).toBe(false)
+    expect(isRebootSkill('other:app')).toBe(false)
+    expect(isRebootCommand('/reboot:app build a user friendly interface to Google Analytics')).toBe(true)
+    expect(isRebootCommand('  /reboot:feature add transfers')).toBe(true)
+    expect(isRebootCommand('/reboot:run')).toBe(true)
+    expect(isRebootCommand('/app build it')).toBe(false)
+    expect(isRebootCommand('please /reboot:app')).toBe(false)
   })
 })
 

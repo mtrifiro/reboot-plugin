@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { WAITING, endTurn, isTesting, stepLine, testCommand, testLine, testProgress, fallback, isWorthSummarizing, parseSummary, startTask, summaryPrompt, textOf } from './activity'
+import { WAITING, endTurn, isTesting, testCommand, testLine, testProgress, fallback, isWorthSummarizing, parseSummary, startTask, summaryPrompt, textOf } from './activity'
 
 describe('activity', () => {
   test('reads the text blocks of a row', () => {
@@ -15,19 +15,6 @@ describe('activity', () => {
     expect(textOf(undefined)).toBe('')
   })
 
-  test('reads the build\'s step line from its command', () => {
-    expect(stepLine('reboot-now Writing the servicers')).toBe('Writing the servicers')
-    expect(stepLine('reboot-now Reading Reboot’s API step references')).toBe('Reading Reboot’s API step references')
-    expect(stepLine('reboot-now Running the full suite, 42 scenarios')).toBe('Running the full suite, 42 scenarios')
-    expect(stepLine('cd /p/hotel && /plugin/bin/reboot-now Writing the pages')).toBe('Writing the pages')
-    expect(stepLine('reboot-now "Quoted line"')).toBe('Quoted line')
-    expect(stepLine('reboot-now Copying the project shell; P=/x; copy.sh web-app .')).toBe('Copying the project shell')
-    expect(stepLine('reboot-now Writing the servicers && grep -n x y')).toBe('Writing the servicers')
-    expect(stepLine('reboot-now')).toBe(null)
-    expect(stepLine('cat bin/reboot-now')).toBe(null)
-    expect(stepLine('grep -n now bin/reboot-now')).toBe(null)
-  })
-
   test('skips short asides', () => {
     expect(isWorthSummarizing('Done.')).toBe(false)
     expect(isWorthSummarizing('Now writing the servicers: Google access and the demo data.')).toBe(true)
@@ -37,21 +24,16 @@ describe('activity', () => {
     expect(parseSummary('NOW: Writing the React dashboard.\nDONE: Finished the backend.')).toEqual({
       now: 'Writing the React dashboard',
       done: 'Finished the backend',
-      decision: null,
     })
-    // A request's third line says whether it starts new work.
-    expect(parseSummary('NOW: Fixing the login error\nDONE: NONE\nTASK: NEW FIX')!.decision).toBe('fix')
-    expect(parseSummary('NOW: Making the button blue\nDONE: NONE\nTASK: SAME')!.decision).toBe('same')
-    expect(parseSummary('NOW: Adding transfers\nDONE: NONE\nTASK: NEW FEATURE')!.decision).toBe('feature')
-    expect(parseSummary('now: "Choosing chart colors"\ndone: NONE')).toEqual({ now: 'Choosing chart colors', done: null, decision: null })
+    expect(parseSummary('now: "Choosing chart colors"\ndone: NONE')).toEqual({ now: 'Choosing chart colors', done: null })
     // Unlabeled, as the model sometimes replies: the first line is Now, the second Done.
-    expect(parseSummary('Designing the chart series\nNONE')).toEqual({ now: 'Designing the chart series', done: null, decision: null })
-    expect(parseSummary('Writing tests\nFinished the servicers')).toEqual({ now: 'Writing tests', done: 'Finished the servicers', decision: null })
-    expect(parseSummary('Writing tests')).toEqual({ now: 'Writing tests', done: null, decision: null })
+    expect(parseSummary('Designing the chart series\nNONE')).toEqual({ now: 'Designing the chart series', done: null })
+    expect(parseSummary('Writing tests\nFinished the servicers')).toEqual({ now: 'Writing tests', done: 'Finished the servicers' })
+    expect(parseSummary('Writing tests')).toEqual({ now: 'Writing tests', done: null })
     expect(parseSummary('DONE: Finished the backend')).toBe(null)
     expect(parseSummary('  \n')).toBe(null)
     // NOW: NONE when the text only explains or plans: Now stays as it was.
-    expect(parseSummary('NOW: NONE\nDONE: NONE')).toEqual({ now: null, done: null, decision: null })
+    expect(parseSummary('NOW: NONE\nDONE: NONE')).toEqual({ now: null, done: null })
     expect(parseSummary(`NOW: ${'x'.repeat(300)}`)!.now!.length).toBe(200)
     expect(parseSummary('NOW: Adding `compare_years` to Site')!.now).toBe('Adding compare_years to Site')
   })
@@ -69,10 +51,10 @@ describe('activity', () => {
 
   test('Just completed changes only when a text says something finished', () => {
     const start = { justCompleted: null, now: WAITING }
-    const writing = startTask({ now: 'Writing the React dashboard', done: 'Finished the backend', decision: null }, start)
+    const writing = startTask({ now: 'Writing the React dashboard', done: 'Finished the backend' }, start)
     expect(writing).toEqual({ justCompleted: 'Finished the backend', now: 'Writing the React dashboard' })
     // A sub-step is not a finish: Just completed stays.
-    expect(startTask({ now: 'Choosing chart colors', done: null, decision: null }, writing)).toEqual({
+    expect(startTask({ now: 'Choosing chart colors', done: null }, writing)).toEqual({
       justCompleted: 'Finished the backend',
       now: 'Choosing chart colors',
     })
@@ -80,7 +62,7 @@ describe('activity', () => {
 
   test('a text that only explains keeps Now', () => {
     const shown = { justCompleted: null, now: 'Writing the code that builds the report' }
-    expect(startTask({ now: null, done: null, decision: null }, shown)).toEqual(shown)
+    expect(startTask({ now: null, done: null }, shown)).toEqual(shown)
   })
 
   test('the end of a turn waits and keeps Just completed', () => {
@@ -94,10 +76,10 @@ describe('activity', () => {
   test('the prompt carries the text and asks for a short phrase', () => {
     expect(summaryPrompt('Build it.', 'request')).toContain('<text>\nBuild it.\n</text>')
     // A request carries the message it answers; a narration does not.
-    expect(summaryPrompt('2', 'request', 'none', '1. Weekly email\n2. What changed')).toContain(
+    expect(summaryPrompt('2', 'request', '1. Weekly email\n2. What changed')).toContain(
       '<assistant_last_message>\n1. Weekly email\n2. What changed\n</assistant_last_message>',
     )
-    expect(summaryPrompt('Writing.', 'narration', 'none', 'x')).not.toContain('assistant_last_message')
+    expect(summaryPrompt('Writing.', 'narration', 'x')).not.toContain('assistant_last_message')
     expect(summaryPrompt('Build it.', 'narration')).toContain('by their real names')
   })
 })
